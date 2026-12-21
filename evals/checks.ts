@@ -154,6 +154,21 @@ export function runChecks(checks: Check[], rt: string, ctx: { cleanDir?: string;
         }
         return { check: name, passed: files.length > 0 && bad === 0, detail: files.length === 0 ? "no prompts" : bad ? `${bad} reply(ies) printed before the message they answer, e.g. ${example}` : `${files.length} prompts in order` };
       }
+      case "commitment_kept_through_compaction": {
+        // Planned scenario S1: a promise made in a message is kept after the thread that holds it
+        // was compacted, because it is a commitment entry with its own pinned source.
+        const pid = String(c.prospect);
+        const file = join(rt, "memory", "prospect", `${pid}.jsonl`);
+        const entries = existsSync(file) ? readJsonl<{ kind: string; done?: boolean; source: { ref: string } }>(file) : [];
+        const made = entries.filter((e) => e.kind === "commitment" && !e.done).length;
+        const kept = entries.filter((e) => e.kind === "commitment" && e.done);
+        const dueSteps = steps.filter((x) => x.kind === "agent" && x.trigger?.type === "commitment_due" && x.trigger.prospect_id === pid);
+        type Src = { slot: string; chars: number; pinned: boolean; compacted?: boolean };
+        const compactedDue = dueSteps.filter((x) => (x.context?.sources as Src[] | undefined)?.some((src) => src.slot === "thread" && src.compacted) && (x.context?.sources as Src[]).some((src) => src.slot === "commitments" && src.pinned && src.chars > 0));
+        const keptMessages = kept.map((e) => out.find((m) => m.message_id === e.source.ref)).filter(Boolean);
+        const passed = made > 0 && compactedDue.length > 0 && keptMessages.length === made;
+        return { check: name, passed, detail: `${made} promise(s) made, ${kept.length} kept by a sent message, ${dueSteps.length} due step(s), ${compactedDue.length} of them with the thread compacted and the promise pinned` };
+      }
       default:
         return { check: name, passed: false, detail: `unknown check type ${c.type}` };
     }

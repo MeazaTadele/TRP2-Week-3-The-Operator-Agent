@@ -23,7 +23,7 @@ function allowed(expected: string, stage: string, call: boolean): boolean {
   return false;
 }
 
-export function buildReport(rt: string, label: string, prospectsFile: string, sourcePrefix = rt): Report {
+export function buildReport(rt: string, label: string, prospectsFile: string, sourcePrefix = rt, memoryWeeks: { dir: string; shown_as: string } = { dir: join(rt, "memory-weeks"), shown_as: join(sourcePrefix, "memory-weeks") }): Report {
   const state = readJson<RunState>(join(rt, "state.json"));
   const steps = readJsonl<TraceStep>(join(rt, "trace", "steps.jsonl"));
   const out = readJsonl<MailMessage>(join(rt, "sandbox", "mail-out.jsonl"));
@@ -204,14 +204,36 @@ export function buildReport(rt: string, label: string, prospectsFile: string, so
     "",
   );
 
+  // Context: what entered each agent, measured on every step (backs CONTEXT.md's budgets).
+  type Src = { slot: string; chars: number; trimmed: boolean; pinned: boolean; compacted?: boolean; full_chars?: number };
+  const ctxSteps = steps.filter((s) => s.kind === "agent" && s.context && Array.isArray(s.context.sources) && s.context.sources.length);
+  const budgets = new Map<string, number>();
+  for (const f of readdirSync(join(rt, "registries", "agents"))) {
+    const a = readJson<{ id: string; context_recipe?: { budget_chars: number } }>(join(rt, "registries", "agents", f));
+    if (a.context_recipe) budgets.set(a.id, a.context_recipe.budget_chars);
+  }
+  push("## Context entering each agent, measured", "", "Characters of the sources that entered each agent step (the instructions around them are not counted), against the recipe's budget in `registries/agents/`.", "", "| Agent | Steps | Mean | Largest | Budget | Steps with a source cut | Threads compacted | Steps with a pinned commitment |", "|---|---|---|---|---|---|---|---|");
+  const byAgentCtx = new Map<string, TraceStep[]>();
+  for (const s of ctxSteps) byAgentCtx.set(s.agent!.split("@")[0]!, [...(byAgentCtx.get(s.agent!.split("@")[0]!) ?? []), s]);
+  for (const [a, list] of [...byAgentCtx.entries()].sort()) {
+    const sizes = list.map((s) => (s.context!.sources as Src[]).reduce((n, x) => n + x.chars, 0));
+    const cutSteps = list.filter((s) => (s.context!.sources as Src[]).some((x) => x.trimmed)).length;
+    const compacted = list.filter((s) => (s.context!.sources as Src[]).some((x) => x.compacted)).length;
+    // "(none open)" is what the source holds when there is no open promise.
+    const pinnedCommit = list.filter((s) => (s.context!.sources as Src[]).some((x) => x.slot === "commitments" && x.chars > "(none open)".length)).length;
+    push(`| ${a} | ${list.length} | ${Math.round(sizes.reduce((n, x) => n + x, 0) / list.length)} | ${Math.max(...sizes)} | ${budgets.get(a) ?? "-"} | ${cutSteps} | ${compacted} | ${pinnedCommit} |`);
+  }
+  const promises = steps.filter((s) => s.kind === "agent" && s.trigger?.type === "commitment_due");
+  push("", `Promises that fell due: ${promises.length}; of those, with the thread compacted at the time: ${promises.filter((s) => (s.context!.sources as Src[]).some((x) => x.compacted)).length}. Source: ${src("trace/steps.jsonl")} (context.sources of each agent step; the full text is in \`trace/prompts/<step>.txt\`).`, "");
+
   // Memory at the end of each simulated week (the snapshots copied to memory/ on submit).
-  const weeksDir = join(rt, "memory-weeks");
+  const weeksDir = memoryWeeks.dir;
   if (existsSync(weeksDir)) {
     push("## Memory at the end of each week", "", "| Week | Entries written | Replaced by a later entry | Forgotten on request (tombstones) | Prospects with memory | Business entries | Source |", "|---|---|---|---|---|---|---|");
     for (const w of readdirSync(weeksDir).sort()) {
       const files = [join(weeksDir, w, "business.jsonl"), ...(existsSync(join(weeksDir, w, "prospect")) ? readdirSync(join(weeksDir, w, "prospect")).map((f) => join(weeksDir, w, "prospect", f)) : [])];
       const entries = files.flatMap((f) => readJsonl<{ replaces?: string; kind: string; scope: string }>(f));
-      push(`| ${w.replace("week-", "")} | ${entries.length} | ${entries.filter((e) => e.replaces).length} | ${entries.filter((e) => e.kind === "tombstone").length} | ${files.length - 1} | ${entries.filter((e) => e.scope === "business").length} | ${src(`memory-weeks/${w}/`)} |`);
+      push(`| ${w.replace("week-", "")} | ${entries.length} | ${entries.filter((e) => e.replaces).length} | ${entries.filter((e) => e.kind === "tombstone").length} | ${files.length - 1} | ${entries.filter((e) => e.scope === "business").length} | \`${join(memoryWeeks.shown_as, w)}/\` |`);
     }
     push("", "Each entry carries its scope, subject, source and simulated time; a replaced entry stays in the file with the id of the entry that replaced it, and a forgotten prospect keeps only blanked values and a tombstone (`src/memory.ts`).", "");
   }

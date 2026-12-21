@@ -20,7 +20,7 @@ import { simDay, simTime } from "./util.ts";
 
 export type PublicProfile = { id: string; company: string; email: string; person: string; role: string; size: number; builds: string; public_notes: string };
 
-export type ContextSource = { slot: string; from: string; chars: number; trimmed: boolean; pinned: boolean };
+export type ContextSource = { slot: string; from: string; chars: number; trimmed: boolean; pinned: boolean; compacted?: boolean; full_chars?: number };
 export type AssembledContext = { system: string; sources: ContextSource[]; total_chars: number; data: Record<string, unknown> };
 
 export type ContextDeps = { registries: Registries; state: RunState; memory: Memory; services: Services; profiles: Map<string, PublicProfile> };
@@ -63,7 +63,7 @@ function offerText(registries: Registries, forResearch: boolean): string {
     .join("\n\n");
 }
 
-function threadText(deps: ContextDeps, prospectId: string, max: number): { text: string; trimmed: boolean } {
+function threadText(deps: ContextDeps, prospectId: string, max: number): { text: string; trimmed: boolean; compacted?: boolean; full_chars?: number } {
   const messages = deps.services.thread(prospectId);
   if (messages.length === 0) return { text: "(no messages yet)", trimmed: false };
   const full = (m: (typeof messages)[number]) =>
@@ -78,10 +78,10 @@ function threadText(deps: ContextDeps, prospectId: string, max: number): { text:
     .slice(0, -3)
     .map((m) => `[${simTime(m.sim_at)}] ${m.direction === "in" ? "they wrote" : "we wrote"}: ${m.body.replace(/\s+/g, " ").slice(0, 80)}...`)
     .join("\n");
-  return cut(`EARLIER (compacted; commitments are listed separately):\n${older}\n\nRECENT:\n${recent}`, max);
+  return { ...cut(`EARLIER (compacted; commitments are listed separately):\n${older}\n\nRECENT:\n${recent}`, max), compacted: true, full_chars: all.length };
 }
 
-function load(from: string, deps: ContextDeps, agent: Agent, event: SimEvent, max: number): { text: string; trimmed: boolean; data?: unknown } {
+function load(from: string, deps: ContextDeps, agent: Agent, event: SimEvent, max: number): { text: string; trimmed: boolean; compacted?: boolean; full_chars?: number; data?: unknown } {
   const { registries, state, memory } = deps;
   const pid = event.prospect_id;
   const record = pid ? state.pipeline[pid] : undefined;
@@ -172,7 +172,7 @@ export function assemble(agent: Agent, event: SimEvent, deps: ContextDeps): Asse
   for (const l of loaded) system = system.replaceAll(`{{${l.source.slot}}}`, l.text);
   return {
     system,
-    sources: loaded.map((l) => ({ slot: l.source.slot, from: l.source.from, chars: l.text.length, trimmed: l.trimmed, pinned: !!l.source.pinned })),
+    sources: loaded.map((l) => ({ slot: l.source.slot, from: l.source.from, chars: l.text.length, trimmed: l.trimmed, pinned: !!l.source.pinned, ...(l.compacted ? { compacted: true, full_chars: l.full_chars } : {}) })),
     total_chars: system.length,
     data: Object.fromEntries(loaded.map((l) => [l.source.from, l.data])),
   };

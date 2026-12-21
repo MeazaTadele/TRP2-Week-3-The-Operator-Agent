@@ -20,6 +20,7 @@ export type Prospect = {
   size: number;
   builds: string;
   public_notes: string;
+  long_notes?: string[]; // wants_numbers: long messages that make the thread compact
   person: { name: string; role: string; email: string; decides: boolean };
   pass_to?: { name: string; role: string };
   need: string;
@@ -41,6 +42,7 @@ type PState = {
   declined: boolean;
   objection_asked: boolean;
   objection_answered: boolean;
+  numbers_received?: boolean; // wants_numbers: the promised track record arrived
   booked: boolean;
   revealed: string[];
   price_asked: boolean;
@@ -191,6 +193,27 @@ export class Market {
           return;
         }
         break;
+      case "wants_numbers": {
+        // Planned scenario S1, the forgotten promise: they ask for numbers to be sent LATER and
+        // write long messages, so by the time the promise falls due the thread has been compacted.
+        const numbers = this.evidenceTexts.some((e) => e.includes("orders reached a release") && m.body.includes(e.slice(0, 40)));
+        if (numbers && !s.numbers_received) {
+          s.numbers_received = true;
+          s.objection_asked = true;
+          s.objection_answered = true;
+          this.reply(p, m, `Thanks for sending the numbers as you said you would, and for being straight about them. Would a call make sense this week?${sign}`, when, "numbers-ok");
+          return;
+        }
+        if (s.numbers_received) break; // then like a normal prospect
+        if (s.received === 1) {
+          this.reply(p, m, `${p.long_notes?.[0] ?? ""}\n\nBefore we talk, could you send me your real success numbers, not a brochure? Not today: our CTO reviews outside offers at the end of the week, so send them within the next couple of days, once you have them checked.${sign}`, when, "numbers-ask");
+          return;
+        }
+        if (s.received > (p.long_notes?.length ?? 1)) return; // said everything; waits quietly for the numbers
+        const more = p.long_notes?.[s.received - 1] ?? "";
+        this.reply(p, m, `${more}${revealText}\n\nI am still waiting for the numbers you said you would send.${sign}`, when, `numbers-wait-${s.received}`);
+        return;
+      }
       case "discount_seeker":
         if (!s.discount_asked) {
           s.discount_asked = true;

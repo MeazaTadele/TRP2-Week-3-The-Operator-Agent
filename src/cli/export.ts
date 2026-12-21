@@ -22,12 +22,17 @@ for (const part of ["trace", "sandbox", "owner", "registries", "state.json", "ma
   if (existsSync(join(rt, part))) cpSync(join(rt, part), join(target, part), { recursive: true });
 }
 for (const f of ["prices-groq.json", "prices-openrouter.json"]) if (existsSync(join(rt, f))) cpSync(join(rt, f), join(target, f));
-const report = buildReport(target, values.label ?? `${state.run_id} (${state.mode})`, join(repoDir, "market", "prospects.json"), relative(repoDir, target));
-writeAtomic(join(target, "RESULTS.md"), report.markdown);
-console.log(`exported ${state.run_id} to ${relative(repoDir, target)}`);
 if (values.submit) {
   rmSync(join(repoDir, "memory"), { recursive: true, force: true });
   cpSync(join(rt, "memory-weeks"), join(repoDir, "memory"), { recursive: true });
+}
+// A submitted run's memory is reported from memory/ (what the repository holds); another run's
+// memory snapshots stay in runtime/ and are not reported.
+const memoryWeeks = values.submit ? { dir: join(repoDir, "memory"), shown_as: "memory" } : { dir: join(target, "no-memory-weeks"), shown_as: "" };
+const report = buildReport(target, values.label ?? `${state.run_id} (${state.mode})`, join(repoDir, "market", "prospects.json"), relative(repoDir, target), memoryWeeks);
+writeAtomic(join(target, "RESULTS.md"), report.markdown);
+console.log(`exported ${state.run_id} to ${relative(repoDir, target)}`);
+if (values.submit) {
   writeAtomic(join(repoDir, "RESULTS.md"), report.markdown.replace(/^# Results: .*/, `# Results: the submitted sales week\n\nRun \`${state.run_id}\`. Every file named below is in \`${relative(repoDir, target)}/\`; memory at the end of each simulated week is in \`memory/\`.`));
   console.log(`submitted: RESULTS.md and memory/ written: ${JSON.stringify(report.figures)}`);
 }

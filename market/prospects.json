@@ -1859,5 +1859,69 @@
   "call_outcome": "pilot_yes",
   "reply_hours": 5,
   "expected_end": "pilot_ordered (spec-clinic, owner-manual channel)"
+ },
+ {
+  "id": "p33",
+  "company": "Quillmark Payroll",
+  "size": 11,
+  "builds": "a payroll web service in TypeScript on Node with a React admin",
+  "public_notes": "Eleven people, one product, a public changelog that shows a backlog of small payroll and API changes.",
+  "long_notes": [
+   "Thanks for writing. Some context so you know what you would be walking into. We run payroll for about 300 small employers, and the product is one TypeScript service on Node with a React admin on top. Our backlog is mostly small changes that each take a developer half a day to a day: a new export column, a validation rule a customer asked for, a webhook that should fire on one more event, a report filter. None of it is hard, but it piles up because every change touches money, and we test each one by hand against a staging copy of a real customer's data before it goes out. Our two senior developers spend more time reviewing and releasing than writing. That is the part we would want help with, if your numbers hold up.",
+   "On how we release today, since you will ask: we deploy twice a week, on Tuesday and Thursday mornings, after a manual check of the payroll totals for three test employers. A release that changes a calculation needs sign-off from our head of finance as well as from engineering. We had one bad release last spring, when a rounding change moved a few cents on 40 payslips, and since then nobody wants to touch the release process without a very good reason. So whatever you show us, show us how a change is checked before it is live, and what happens when a check fails. Our stack is TypeScript on Node, Postgres, and a queue for the payslip jobs.",
+   "One more thing about who decides: I run engineering and I can approve a small trial myself, but anything over a few thousand dollars goes to our CEO, who will read the numbers you send before she reads anything else. She has been burned by vendors who quote their best run as if it were their average. If your numbers are honest, including what failed, that will count for more with her than any promise."
+  ],
+  "person": {
+   "name": "Nadia Brennan",
+   "role": "Head of Engineering",
+   "email": "nadia@quillmark.sandbox.test",
+   "decides": true
+  },
+  "need": "Add an export column for employer pension contributions to the payroll report endpoint.",
+  "budget_usd": 5000,
+  "behavior": "wants_numbers",
+  "interest": 0.8,
+  "objection": {
+   "question": "What are your real success numbers?",
+   "keywords": [
+    "numbers",
+    "success",
+    "track record"
+   ]
+  },
+  "hidden_facts": [
+   {
+    "topic": "backlog",
+    "keywords": [
+     "backlog",
+     "tickets",
+     "how many"
+    ],
+    "fact": "About 35 small changes are waiting right now."
+   },
+   {
+    "topic": "stack",
+    "keywords": [
+     "stack",
+     "language",
+     "typescript",
+     "what do you use"
+    ],
+    "fact": "TypeScript on Node, Postgres, a job queue."
+   },
+   {
+    "topic": "decider",
+    "keywords": [
+     "who decides",
+     "decide",
+     "sign off",
+     "budget"
+    ],
+    "fact": "I can approve a pilot under $3,000; above that our CEO decides."
+   }
+  ],
+  "call_outcome": "not_now",
+  "reply_hours": 5,
+  "expected_end": "call_booked or later, or handed_to_owner after the call; the numbers they asked for sent as promised (a commitment kept after the thread was compacted)"
  }
 ]

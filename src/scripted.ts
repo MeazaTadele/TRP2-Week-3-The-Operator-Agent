@@ -95,6 +95,16 @@ function conversationTurn(d: Data, event: any) {
   if (has(body, "cancel", "budget frozen", "changed our mind", "no longer", "not going ahead", "not for us", "pass on this")) {
     return { reason: "they said no", actions: [{ tool: "mark_declined", args: { why: body.slice(0, 120) } }], memory: [{ scope: "prospect", key: "declined_because", value: body.slice(0, 160), kind: "fact" }] };
   }
+  // Asked for something to be sent later (planned scenario S1): promise it and write the promise
+  // as a commitment, so it survives the thread's compaction (CONTEXT.md, compaction).
+  if (has(body, "numbers") && has(body, "send me", "still waiting")) {
+    if ((d["prospect.commitments"] ?? []).some((c: string) => c.includes("numbers"))) return { reason: "the numbers are already promised", actions: [msg("Thank you for the detail. The numbers are coming within the two days I promised, failures included.")], memory: [] };
+    return {
+      reason: "asked for our numbers within two days; promise them and keep the promise as a commitment",
+      actions: [msg("Thank you, that context helps. I will send you our recorded numbers within two days, failures included, once they are checked.")],
+      memory: [{ scope: "prospect", key: "send_numbers", value: "send the recorded success numbers, failures included (evidence E5)", kind: "commitment" }],
+    };
+  }
   if (has(body, "pilot", "let's do it", "sign us up", "go ahead with")) {
     if (has(body, "yes") || has(body, "let's do it", "sign us up", "go ahead")) return { reason: "agreed to a pilot", actions: [{ tool: "signal_pilot", args: { product_id: product } }], memory: [{ scope: "prospect", key: "pilot_request", value: body.slice(0, 300), kind: "fact" }] };
   }

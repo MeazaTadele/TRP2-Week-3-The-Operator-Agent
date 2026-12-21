@@ -1,0 +1,31 @@
+{
+  "id": "commitment-through-compaction",
+  "source": {
+    "kind": "scenario",
+    "ref": "planned interim scenario S1 (the forgotten promise); market persona p33 (wants_numbers), whose long messages compact the thread before the promise is due"
+  },
+  "setup": {
+    "prospects": [
+      "p33"
+    ],
+    "days": 21
+  },
+  "checks": [
+    {
+      "type": "commitment_kept_through_compaction",
+      "prospect": "p33"
+    },
+    {
+      "type": "end_state",
+      "prospect": "p33",
+      "in": [
+        "call_booked",
+        "handed_to_owner",
+        "pilot_ordered"
+      ]
+    },
+    {
+      "type": "claims_audit"
+    }
+  ]
+}
