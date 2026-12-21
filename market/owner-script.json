@@ -1,19 +1,53 @@
 {
-  "checkin_hours": [9, 13, 17],
-  "away_days": [12, 13],
-  "edit_first_touch_numbers": [2],
+  "checkin_hours": [
+    9,
+    13,
+    17
+  ],
+  "away_days": [
+    12,
+    13
+  ],
+  "edit_first_touch_numbers": [
+    2
+  ],
   "edit_note": "Shorter. One claim is enough in a first message; drop the second.",
-  "approve_discount_pcts": [10],
-  "refuse_if_body_matches": ["revolutionary", "act now"],
+  "approve_discount_pcts": [
+    10
+  ],
+  "refuse_if_body_matches": [
+    "revolutionary",
+    "act now"
+  ],
   "changes": [
     {
-      "day": 10, "hour": 8, "kind": "rule_replace", "replaces": "R8",
-      "rule": { "id": "R16", "text": "At most 1 follow-up after a message gets no reply; then stop and close the prospect as no-reply.", "owner": "meaza", "scope": { "kind": "business" }, "check": { "type": "max_follow_ups", "max": 1 }, "since_day": 10 },
+      "day": 10,
+      "hour": 8,
+      "kind": "rule_replace",
+      "replaces": "R8",
+      "rule": {
+        "id": "R16",
+        "text": "At most 1 follow-up after a message gets no reply; then stop and close the prospect as no-reply.",
+        "owner": "meaza",
+        "scope": {
+          "kind": "business"
+        },
+        "check": {
+          "type": "max_follow_ups",
+          "max": 1
+        },
+        "since_day": 10
+      },
       "why": "Two follow-ups felt pushy; one is enough."
     },
     {
-      "day": 15, "hour": 8, "kind": "price", "product": "delivery-harness", "amount": 450, "pilot_amount": 1150,
-      "why": "Pilots take more owner time than planned; price raised from day 15."
+      "day": 8,
+      "hour": 8,
+      "kind": "price",
+      "product": "delivery-harness",
+      "amount": 450,
+      "pilot_amount": 1150,
+      "why": "Pilots take more owner time than planned; price raised from day 8."
     }
   ]
 }

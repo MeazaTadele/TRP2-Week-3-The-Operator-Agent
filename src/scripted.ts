@@ -64,7 +64,15 @@ function outreach(d: Data) {
   };
 }
 
+// Where the team stands, in one entry rewritten after each reply: the new one replaces the old
+// (memory scope "prospect", key "stance"), so the history shows how the team moved.
 function conversation(d: Data, event: any) {
+  const decision: any = conversationTurn(d, event);
+  if (event?.type === "reply_received") decision.memory = [...(decision.memory ?? []), { scope: "prospect", key: "stance", value: decision.reason, kind: "fact" }];
+  return decision;
+}
+
+function conversationTurn(d: Data, event: any) {
   const trigger = d.trigger ?? {};
   const profile = d["prospect.profile"] ?? {};
   const product = profile.product_id ?? "delivery-harness";
@@ -173,17 +181,28 @@ function lead(d: Data, event: any) {
   const learning = d["business.learning"] ?? {};
   if (trigger.type === "week_start") {
     const week = Number(trigger.week ?? 1);
+    // Calls expected this week: teams still open times the booking rate learned from past weeks
+    // (0.3 until a week has been scored; see week_end).
+    const counts = pipeline.counts ?? {};
+    const open = ["qualified", "contacted", "in_conversation"].reduce((n, k) => n + Number(counts[k] ?? 0), 0);
+    const rate = Number(learning.booking_rate ?? 0.3);
+    const expected = Math.round(open * rate);
     const remaining = Math.max(0, (goal.target ?? 6) - (pipeline.booked ?? 0));
     const weeksLeft = Math.max(1, 5 - week);
-    const expected = Math.ceil(remaining / weeksLeft);
-    const pace = week === 1 ? 1 : (pipeline.booked ?? 0) / (week - 1);
-    const atRisk = pace * weeksLeft + (pipeline.booked ?? 0) < (goal.target ?? 6) && week > 1;
-    return { reason: "plan the week", actions: [{ tool: "record_forecast", args: { week, calls_this_week: expected, at_risk: atRisk, why: `${remaining} calls to go over ${weeksLeft} week(s); pace so far ${pace.toFixed(1)}/week` } }], memory: [] };
+    const atRisk = expected * weeksLeft < remaining;
+    return { reason: "plan the week", actions: [{ tool: "record_forecast", args: { week, calls_this_week: expected, at_risk: atRisk, why: `${open} open teams x booking rate ${rate.toFixed(2)}; ${remaining} calls still needed for the goal over ${weeksLeft} week(s)` } }], memory: [] };
   }
   const week = Number(trigger.week ?? 1);
   const f = forecasts.find((x: any) => x.week === week);
   const actual = Number(trigger.booked_this_week ?? 0);
   const actions: any[] = [{ tool: "report_to_owner", args: { text: `Week ${week}: ${actual} call(s) booked this week (forecast ${f?.calls_this_week ?? "none"}), ${pipeline.booked ?? 0} of ${goal.target} in total. Stages: ${JSON.stringify(pipeline.counts ?? {})}.` } }];
+  // Learn the booking rate from what happened: calls booked so far over teams written to so far.
+  const counts = pipeline.counts ?? {};
+  const reached = Object.entries(counts).filter(([k]) => !["new", "qualified", "not_fit"].includes(k)).reduce((n, [, v]) => n + Number(v), 0);
+  if (reached > 0) {
+    const rate = Math.min(1, Number(pipeline.booked ?? 0) / reached);
+    if (Math.abs(rate - Number(learning.booking_rate ?? 0.3)) >= 0.05) actions.push({ tool: "set_learning", args: { key: "booking_rate", value: rate.toFixed(2), why: `week ${week}: ${pipeline.booked ?? 0} calls booked from ${reached} teams written to` } });
+  }
   if (f && actual < f.calls_this_week) {
     const current = Number(learning.follow_up_days ?? 4);
     if (current > 2) actions.push({ tool: "set_learning", args: { key: "follow_up_days", value: String(current - 1), why: `week ${week} booked ${actual} against a forecast of ${f.calls_this_week}; follow up a day sooner` } });

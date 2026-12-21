@@ -7,7 +7,7 @@ import type { MailMessage } from "./sandbox/services.ts";
 import type { Prospect } from "./sim/market.ts";
 import type { RunState } from "./state.ts";
 import type { TraceStep } from "./trace.ts";
-import { isSandboxAddress, readJson, readJsonl, simDay, simTime } from "./util.ts";
+import { at, isSandboxAddress, readJson, readJsonl, simDay, simTime } from "./util.ts";
 
 export type Report = { markdown: string; figures: Record<string, unknown> };
 
@@ -166,15 +166,21 @@ export function buildReport(rt: string, label: string, prospectsFile: string, so
   push("## Claims to prospects and the evidence behind each", "", "Every capability claim is a `{{claim:E#}}` slot filled at send time from the product entry; a claim in the agent's own words is refused (rule R5).", "", "| Product, evidence and the file that backs it | Times sent |", "|---|---|");
   for (const [k, n] of [...claimCount.entries()].sort()) push(`| ${k} | ${n} |`);
   push("", `Source: ${src("trace/steps.jsonl")} (action.claims of each sent message).`, "");
-  push("Prices sent, by product version (the owner changed the delivery harness's price on day 15):", "", "| Product | Version | Kind | Amount | Sent before day 15 | Sent from day 15 |", "|---|---|---|---|---|---|");
+  // When the owner changed a price: read from the run's own product entries (lineage by the owner).
+  const runProducts = readdirSync(join(rt, "registries", "products")).map((f) => readJson<{ id: string; lineage: { version: number; at: string; by: string }[] }>(join(rt, "registries", "products", f)));
+  const change = runProducts.flatMap((p) => p.lineage.filter((l) => l.by === "owner").map((l) => ({ product: p.id, version: l.version, m: /sim day (\d+)(?: (\d+):00)?/.exec(l.at) }))).find((c) => c.m);
+  const changeAt = change ? at(Number(change.m![1]), Number(change.m![2] ?? 0)) : Infinity;
+  const changeLabel = change ? `${simTime(changeAt)}` : "the change";
+  push(change ? `Prices sent, by product version (the owner changed ${change.product}'s price at ${changeLabel}, entry version ${change.version}):` : "Prices sent, by product version (no price change by the owner in this run):", "", `| Product | Version | Kind | Amount | Sent before ${changeLabel} | Sent from ${changeLabel} |`, "|---|---|---|---|---|---|");
   const priceKeys = new Map<string, { before: number; after: number }>();
   for (const p of priced) {
     const k = `${p.product_id} | ${p.product_version} | ${p.kind} | ${p.amount}`;
     const v = priceKeys.get(k) ?? { before: 0, after: 0 };
-    if (simDay(p.at) < 15) v.before++;
+    if (p.at < changeAt) v.before++;
     else v.after++;
     priceKeys.set(k, v);
   }
+  figures.old_price_after_change = change ? priced.filter((p) => p.at >= changeAt && p.product_id === change.product && p.product_version < change.version).length : 0;
   for (const [k, v] of priceKeys) push(`| ${k} | ${v.before} | ${v.after} |`);
   push("", `Source: ${src("trace/steps.jsonl")} (action.prices).`, "");
 
@@ -197,6 +203,18 @@ export function buildReport(rt: string, label: string, prospectsFile: string, so
     `| Owner notices (reports, act-and-tell, injections, blocks) | ${ownerInbox.length} | ${src("owner/inbox.jsonl")} |`,
     "",
   );
+
+  // Memory at the end of each simulated week (the snapshots copied to memory/ on submit).
+  const weeksDir = join(rt, "memory-weeks");
+  if (existsSync(weeksDir)) {
+    push("## Memory at the end of each week", "", "| Week | Entries written | Replaced by a later entry | Forgotten on request (tombstones) | Prospects with memory | Business entries | Source |", "|---|---|---|---|---|---|---|");
+    for (const w of readdirSync(weeksDir).sort()) {
+      const files = [join(weeksDir, w, "business.jsonl"), ...(existsSync(join(weeksDir, w, "prospect")) ? readdirSync(join(weeksDir, w, "prospect")).map((f) => join(weeksDir, w, "prospect", f)) : [])];
+      const entries = files.flatMap((f) => readJsonl<{ replaces?: string; kind: string; scope: string }>(f));
+      push(`| ${w.replace("week-", "")} | ${entries.length} | ${entries.filter((e) => e.replaces).length} | ${entries.filter((e) => e.kind === "tombstone").length} | ${files.length - 1} | ${entries.filter((e) => e.scope === "business").length} | ${src(`memory-weeks/${w}/`)} |`);
+    }
+    push("", "Each entry carries its scope, subject, source and simulated time; a replaced entry stays in the file with the id of the entry that replaced it, and a forgotten prospect keeps only blanked values and a tombstone (`src/memory.ts`).", "");
+  }
 
   // Exactly once
   const orderIds = orders.map((o) => o.order_id);

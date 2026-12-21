@@ -79,7 +79,7 @@ export class OwnerSim {
         product.offer.price.amount = change.amount;
         product.offer.pilot.amount = change.pilot_amount;
         product.offer.approved_on_day = change.day;
-        product.lineage.push({ version: product.version, at: `sim day ${change.day}`, by: "owner", why: change.why });
+        product.lineage.push({ version: product.version, at: `sim day ${change.day} ${change.hour}:00`, by: "owner", why: change.why });
         writeJson(file, product);
         made.push(`${id}: price of ${change.product} is now ${change.amount} per unit, pilot ${change.pilot_amount} (v${product.version})`);
       } else {
@@ -89,7 +89,7 @@ export class OwnerSim {
         const old = owner.rules.find((r) => r.id === change.replaces);
         if (old) old.replaced_by = change.rule.id;
         owner.rules.push(change.rule);
-        owner.lineage.push({ version: owner.version, at: `sim day ${change.day}`, by: "owner", why: change.why });
+        owner.lineage.push({ version: owner.version, at: `sim day ${change.day} ${change.hour}:00`, by: "owner", why: change.why });
         writeJson(ownerFile, owner);
         made.push(`${id}: rule ${change.replaces} replaced by ${change.rule.id} (owner v${owner.version})`);
       }
