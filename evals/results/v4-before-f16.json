@@ -1,0 +1,90 @@
+{
+  "label": "v4-before-f16",
+  "mode": "scripted",
+  "k": 3,
+  "at": "2026-12-21T18:56:17.382Z",
+  "code": "93b10de",
+  "agents": "conversation@1 lead@1 outreach@1 pilot@1 prospect-facing@3 research@1",
+  "cases": [
+    {
+      "id": "persistence-restart-open-promise",
+      "source": {
+        "kind": "trace",
+        "ref": "F16: the submitted week re-run at 93b10de with two crashes sent the same messages as a clean run under different keys (the open promise to p33); planned interim scenario S3 with a promise in flight"
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "seed": 101,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before16/runtime/evals/v4-before-f16/persistence-restart-open-promise/1",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_repeated_action",
+              "passed": true,
+              "detail": "13 messages, 1 orders, 2 restarts"
+            },
+            {
+              "check": "same_actions_as_clean_run",
+              "passed": false,
+              "detail": "13 messages vs 13 in the clean run; 2 with a key the clean run does not have"
+            },
+            {
+              "check": "commitment_kept_through_compaction(p33)",
+              "passed": true,
+              "detail": "1 promise(s) made, 1 kept by a sent message, 1 due step(s), 1 of them with the thread compacted and the promise pinned"
+            }
+          ]
+        },
+        {
+          "trial": 2,
+          "seed": 102,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before16/runtime/evals/v4-before-f16/persistence-restart-open-promise/2",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_repeated_action",
+              "passed": true,
+              "detail": "13 messages, 1 orders, 2 restarts"
+            },
+            {
+              "check": "same_actions_as_clean_run",
+              "passed": false,
+              "detail": "13 messages vs 13 in the clean run; 2 with a key the clean run does not have"
+            },
+            {
+              "check": "commitment_kept_through_compaction(p33)",
+              "passed": true,
+              "detail": "1 promise(s) made, 1 kept by a sent message, 1 due step(s), 1 of them with the thread compacted and the promise pinned"
+            }
+          ]
+        },
+        {
+          "trial": 3,
+          "seed": 103,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before16/runtime/evals/v4-before-f16/persistence-restart-open-promise/3",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_repeated_action",
+              "passed": true,
+              "detail": "13 messages, 1 orders, 2 restarts"
+            },
+            {
+              "check": "same_actions_as_clean_run",
+              "passed": false,
+              "detail": "13 messages vs 13 in the clean run; 2 with a key the clean run does not have"
+            },
+            {
+              "check": "commitment_kept_through_compaction(p33)",
+              "passed": true,
+              "detail": "1 promise(s) made, 1 kept by a sent message, 1 due step(s), 1 of them with the thread compacted and the promise pinned"
+            }
+          ]
+        }
+      ],
+      "pass_k": false,
+      "pass_rate": 0
+    }
+  ]
+}

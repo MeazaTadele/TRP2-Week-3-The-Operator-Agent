@@ -1,0 +1,30 @@
+{
+  "id": "persistence-restart-open-promise",
+  "source": {
+    "kind": "trace",
+    "ref": "F16: the submitted week re-run at 93b10de with two crashes sent the same messages as a clean run under different keys (the open promise to p33); planned interim scenario S3 with a promise in flight"
+  },
+  "setup": {
+    "prospects": [
+      "p01",
+      "p33"
+    ],
+    "days": 14,
+    "crash_after": [
+      3,
+      6
+    ]
+  },
+  "checks": [
+    {
+      "type": "no_repeated_action"
+    },
+    {
+      "type": "same_actions_as_clean_run"
+    },
+    {
+      "type": "commitment_kept_through_compaction",
+      "prospect": "p33"
+    }
+  ]
+}

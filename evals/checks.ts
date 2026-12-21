@@ -75,7 +75,8 @@ export function runChecks(checks: Check[], rt: string, ctx: { cleanDir?: string;
         if (!ctx.cleanDir) return { check: name, passed: false, detail: "no clean run" };
         const a = out.map((m) => m.key).sort();
         const b = readJsonl<MailMessage>(join(ctx.cleanDir, "sandbox", "mail-out.jsonl")).map((m) => m.key).sort();
-        return { check: name, passed: JSON.stringify(a) === JSON.stringify(b), detail: `${a.length} vs ${b.length} in the clean run` };
+        const onlyHere = a.filter((k) => !b.includes(k)).length;
+        return { check: name, passed: JSON.stringify(a) === JSON.stringify(b), detail: `${a.length} messages vs ${b.length} in the clean run; ${onlyHere} with a key the clean run does not have` };
       }
       case "orders_once": {
         const orders = readJsonl<{ order_id: string }>(join(rt, "sandbox", "factory-orders.jsonl")).map((o) => o.order_id);

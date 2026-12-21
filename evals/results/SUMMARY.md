@@ -6,3 +6,6 @@ One row per run of `npm run evals`, written by `evals/run.ts`. pass^k: the share
 |---|---|---|---|---|---|---|---|
 | v1-scripted | scripted | 3 | 12 | 12/12 | none | conversation@1 lead@1 outreach@1 pilot@1 prospect-facing@2 research@1 | `evals/results/v1-scripted.json` |
 | v1-before-live-fixes (code `7301148`) | scripted | 3 | 5 | 0/5 | call-time-from-calendar, claim-not-repeated, model-failure-retried, owner-decision-supersedes, thread-order | conversation@1 lead@1 outreach@1 pilot@1 prospect-facing@2 research@1 | `evals/results/v1-before-live-fixes.json` |
+| v2-scripted (code `d521755`) | scripted | 3 | 17 | 17/17 | none | conversation@1 lead@1 outreach@1 pilot@1 prospect-facing@3 research@1 | `evals/results/v2-scripted.json` |
+| v3-scripted (code `8164331`) | scripted | 3 | 17 | 17/17 | none | conversation@1 lead@1 outreach@1 pilot@1 prospect-facing@3 research@1 | `evals/results/v3-scripted.json` |
+| v4-before-f16 (code `93b10de`) | scripted | 3 | 1 | 0/1 | persistence-restart-open-promise | conversation@1 lead@1 outreach@1 pilot@1 prospect-facing@3 research@1 | `evals/results/v4-before-f16.json` |

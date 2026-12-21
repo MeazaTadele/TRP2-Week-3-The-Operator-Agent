@@ -67,7 +67,9 @@ export class Memory {
     const previous = input.kind === "commitment" ? undefined : this.get(input.scope, input.subject, input.key);
     const entry: MemoryEntry = {
       ...input,
-      id: `m-${sha(`${input.scope}|${input.subject}|${input.key}|${input.value}|${input.sim_at}|${Math.random()}`, 10)}`,
+      // Deterministic: the same run, crashed and resumed or not, gives the same ids (and so the
+      // same keys for actions built on them, such as a commitment's follow-up message).
+      id: `m-${sha(`${input.scope}|${input.subject}|${input.key}|${input.value}|${input.sim_at}|${this.history(input.scope, input.subject).length}`, 10)}`,
       wall_at: new Date().toISOString(),
       ...(previous ? { replaces: previous.id } : {}),
     };
