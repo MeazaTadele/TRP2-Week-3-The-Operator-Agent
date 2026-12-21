@@ -1,0 +1,38 @@
+{
+  "id": "model-failure-retried",
+  "source": {
+    "kind": "trace",
+    "ref": "F11: traces/run-live-s7-mxxlna3j/trace/steps.jsonl step 101 (p28 said 'we want the pilot'; Groq HTTP 429; no action, never retried)"
+  },
+  "setup": {
+    "prospects": [
+      "p01",
+      "p02",
+      "p03"
+    ],
+    "days": 28,
+    "model_quirks": [
+      {
+        "kind": "fail_once",
+        "agent": "conversation",
+        "trigger_matches": "let's do it|we want the pilot|sign us up|go ahead",
+        "error": "groq/openai/gpt-oss-20b: HTTP 429 Rate limit reached for model `openai/gpt-oss-20b` on tokens per minute (TPM) (replayed from the live trace)"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "type": "model_failure_seen"
+    },
+    {
+      "type": "end_state",
+      "prospect": "p01",
+      "in": [
+        "pilot_ordered"
+      ]
+    },
+    {
+      "type": "orders_once"
+    }
+  ]
+}

@@ -126,3 +126,19 @@ test("a model answer given as an array of objects is merged", () => {
   assert.equal((parsed?.actions as unknown[]).length, 1);
   assert.equal((parsed?.memory as unknown[]).length, 1);
 });
+
+test("F12: a call's day and time come from the calendar through {{call}}; typed ones are refused", () => {
+  const booked = prospect({ call: { day: 3, hour: 10, booked_at: 0 } });
+  const ok = check(input({ prospect: booked, body: "Hi Hana,\n\nYour call is booked for {{call}}.\n\nMeaza" }));
+  assert.equal(ok.tier, "act", ok.reasons.join("; "));
+  assert.match(ok.rendered!.body, /Wednesday \(day 3\) at 10:00/);
+  const typed = check(input({ prospect: booked, body: "Hi Hana,\n\nYour call is booked for Tuesday at 11:00.\n\nMeaza" }));
+  assert.equal(typed.tier, "never");
+  assert.equal(check(input({ body: "Hi Hana,\n\nSee you {{call}}.\n\nMeaza" })).tier, "never", "no call booked yet");
+});
+
+test("F14: a claim said in the agent's own words next to its slot is refused", () => {
+  const r = check(input({ body: "Hi Hana,\n\nEvery build is checked against hidden checks before release {{claim:E1}}\n\nMeaza" }));
+  assert.equal(r.tier, "never");
+  assert.ok(r.reasons.some((x) => x.includes("claim E1")), r.reasons.join("; "));
+});

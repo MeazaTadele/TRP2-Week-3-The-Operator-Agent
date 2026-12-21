@@ -70,3 +70,11 @@ test("a second product runs through the same agents from its registry entry alon
   assert.equal(state.pipeline.p32?.stage, "pilot_ordered");
   assert.equal(state.pipeline.p32?.order_state, "with_owner");
 });
+test("F15: in a thread, their message comes before our answer sent the same minute", async () => {
+  const { SandboxServices } = await import("../src/sandbox/services.ts");
+  const dir = tmp("thread");
+  const s = new SandboxServices(dir);
+  s.sendMail({ key: "k1", prospect_id: "p01", from: "meaza@operator.sandbox.test", to: "hana@brightline.sandbox.test", subject: "Re", body: "answer", sim_at: 600 });
+  s.deliverInbound({ message_id: "in-1", direction: "in", prospect_id: "p01", from: "hana@brightline.sandbox.test", to: "meaza@operator.sandbox.test", subject: "Q", body: "question", sim_at: 600 });
+  assert.deepEqual(s.thread("p01").map((m: MailMessage) => m.body), ["question", "answer"]);
+});

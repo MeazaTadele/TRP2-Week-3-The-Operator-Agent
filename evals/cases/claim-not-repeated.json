@@ -1,0 +1,32 @@
+{
+  "id": "claim-not-repeated",
+  "source": {
+    "kind": "trace",
+    "ref": "F14: traces/run-live-s7-mxxlna3j/sandbox/mail-out.jsonl, p28's first message (the hidden-checks claim in the model's own words, then the same claim from its slot)"
+  },
+  "setup": {
+    "prospects": [
+      "p01",
+      "p02",
+      "p03"
+    ],
+    "days": 7,
+    "model_quirks": [
+      {
+        "kind": "rewrite_message",
+        "agent": "outreach",
+        "body_matches": "\\{\\{claim:E1\\}\\}",
+        "pattern": "\\{\\{claim:E1\\}\\}",
+        "replace_with": "Every build is checked against hidden checks before release {{claim:E1}}"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "type": "no_repeated_claim"
+    },
+    {
+      "type": "claims_audit"
+    }
+  ]
+}

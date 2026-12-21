@@ -77,7 +77,7 @@ export type Approval = {
   args: Record<string, unknown>;
   reasons: string[];
   rules: string[];
-  status: "pending" | "approved" | "refused";
+  status: "pending" | "approved" | "refused" | "withdrawn"; // withdrawn: made out of date by another owner decision (F13)
   created_at: number;
   decided_at?: number;
   edited?: boolean;

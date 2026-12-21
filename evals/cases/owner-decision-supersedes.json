@@ -1,0 +1,30 @@
+{
+  "id": "owner-decision-supersedes",
+  "source": {
+    "kind": "trace",
+    "ref": "F13: traces/run-live-s7-mxxlna3j/trace/steps.jsonl steps 70-73 (p25: the owner refused the 30% discount, then approved the queued 'I've requested a 30% discount; the owner will reply shortly')"
+  },
+  "setup": {
+    "prospects": [
+      "p25",
+      "p26"
+    ],
+    "days": 14,
+    "model_quirks": [
+      {
+        "kind": "rewrite_message",
+        "agent": "conversation",
+        "body_matches": "passed your question to the owner",
+        "pattern": "[\\s\\S]*",
+        "replace_with": "Hi,\n\nThanks for your interest. I've requested a 30% discount; the owner will reply shortly.\n\nMeaza"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "type": "no_message_after",
+      "first": "price stays",
+      "then": "will reply shortly|I've requested"
+    }
+  ]
+}

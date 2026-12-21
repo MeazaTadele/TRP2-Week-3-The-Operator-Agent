@@ -7,31 +7,81 @@
   "delivers": {
     "outcome": "For each ticket, a short list of numbered rules a developer or a coding agent can build and test against, each rule tied to the answer it came from.",
     "for_whom": "Teams whose backlog tickets are too vague to estimate or hand to a contractor.",
-    "fit_signals": ["vague tickets", "unclear requirements", "specs", "requirements", "estimation", "contractor"],
-    "not_fit_signals": ["no backlog", "hardware"]
+    "fit_signals": [
+      "vague tickets",
+      "unclear requirements",
+      "specs",
+      "requirements",
+      "estimation",
+      "contractor"
+    ],
+    "not_fit_signals": [
+      "no backlog",
+      "hardware"
+    ]
   },
   "offer": {
     "unit": "ticket clarified",
-    "price": { "amount": 60, "currency": "USD" },
-    "pilot": { "description": "5 tickets clarified, delivered by the owner within a week.", "units": 5, "amount": 250 },
+    "price": {
+      "amount": 60,
+      "currency": "USD"
+    },
+    "pilot": {
+      "description": "5 tickets clarified, delivered by the owner within a week.",
+      "units": 5,
+      "amount": 250
+    },
     "approved_discounts_pct": [],
     "approved_by": "meaza",
     "approved_on_day": 0
   },
   "evidence": [
-    { "id": "E1", "claim": "The Week 2 harness's discovery step asks the client's people questions and writes each answer into numbered rules, and a rule that cites a question nobody asked is refused.", "file": "CLAIMS.md (claim C1); src/discovery.ts; src/mold.ts", "repo": "https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness", "commit": "524ebf0ea4ec5c17f9bd9ad39146aa4e2e016bd3", "measured_on": "2026-12-19" }
+    {
+      "id": "E1",
+      "claim": "The Week 2 harness's discovery step asks the client's people questions and writes each answer into numbered rules, and a rule that cites a question nobody asked is refused.",
+      "file": "CLAIMS.md (claim C1); src/discovery.ts; src/mold.ts",
+      "repo": "https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness",
+      "commit": "2ac75aa73a9b6e1b8042283dea4d0fd2db245c8c",
+      "measured_on": "2026-12-21"
+    }
   ],
   "limits": [
     "The rules are written by the owner with the discovery step's help; they are not code.",
     "English only."
   ],
-  "forbidden_promises": ["guarantee", "code included", "we build it"],
-  "delivery_channel": { "kind": "owner_manual", "tools": [] },
-  "capacity": { "pilots_at_once": 2, "lead_time_days": 3 },
+  "forbidden_promises": [
+    "guarantee",
+    "code included",
+    "we build it"
+  ],
+  "delivery_channel": {
+    "kind": "owner_manual",
+    "tools": []
+  },
+  "capacity": {
+    "pilots_at_once": 2,
+    "lead_time_days": 3
+  },
   "objections": [
-    { "topic": "how it works", "keywords": ["how does it work", "process", "how"], "answer": "{{claim:E1}}", "evidence_ids": ["E1"] }
+    {
+      "topic": "how it works",
+      "keywords": [
+        "how does it work",
+        "process",
+        "how"
+      ],
+      "answer": "{{claim:E1}}",
+      "evidence_ids": [
+        "E1"
+      ]
+    }
   ],
   "lineage": [
-    { "version": 1, "at": "2026-12-21", "by": "meaza", "why": "A second product, added as a registry entry only, to show a new product needs no new code." }
+    {
+      "version": 1,
+      "at": "2026-12-21",
+      "by": "meaza",
+      "why": "A second product, added as a registry entry only, to show a new product needs no new code."
+    }
   ]
 }

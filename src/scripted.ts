@@ -122,7 +122,7 @@ function conversation(d: Data, event: any) {
     const day = dayMatch ? Number(dayMatch[1]) : undefined;
     return {
       reason: "wants a call",
-      actions: [{ tool: "book_call", args: { day, hour: 11 } }, msg("Great, I have booked the call and you will get the invite from the calendar. Looking forward to it.")],
+      actions: [{ tool: "book_call", args: { day, hour: 11 } }, msg("Great, I have booked the call for {{call}} and you will get the invite from the calendar. Looking forward to it.")],
       memory: [],
     };
   }

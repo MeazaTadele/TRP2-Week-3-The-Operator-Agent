@@ -72,6 +72,28 @@ function applies(rule: Rule, agent: Agent, productId?: string): boolean {
 
 const MONEY = /(\$|€|£)\s?\d|\b\d[\d,.]*\s?(usd|dollars|eur|euros)\b/i;
 const DISCOUNT = /\bdiscount|\d+\s?%\s?off|percent off|cheaper|reduced price|special price/i;
+// A call's day or time written by the agent (F12: the live model wrote "Tuesday at 11:00" for a
+// call booked on Wednesday at 10:00). The booked time is a slot, {{call}}, filled from the calendar.
+export const OWN_CALL_TIME = /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b\d{1,2}:\d{2}\b|\b\d{1,2}\s?(am|pm)\b/i;
+const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+// F14 (live slice v2): "Every build is checked against hidden checks before release {{claim:E1}}".
+// The words next to a claim slot that repeat the claim's first clause (60% of its words).
+export function repeatedClaim(draft: string, products: Product[], productId: string | undefined): string | undefined {
+  const words = (t: string) => t.toLowerCase().match(/[a-z]{4,}/g) ?? [];
+  for (const m of draft.matchAll(/\{\{\s*claim\s*:\s*([A-Za-z0-9-]+)\s*\}\}/g)) {
+    const evidence = products.find((p) => p.id === productId)?.evidence.find((e) => e.id === m[1]) ?? products.flatMap((p) => p.evidence).find((e) => e.id === m[1]);
+    if (!evidence) continue;
+    const own = [...new Set(words(evidence.claim.split(/[;:.]/)[0]!))];
+    const before = new Set(words(freeText(draft.slice(0, m.index))).slice(-25));
+    const after = new Set(words(freeText(draft.slice(m.index! + m[0].length))).slice(0, 25));
+    for (const side of [before, after]) if (own.length && own.filter((w) => side.has(w)).length / own.length >= 0.6) return m[1];
+  }
+  return undefined;
+}
+
+export function callText(call: { day: number; hour: number }): string {
+  return `${WEEKDAYS[(call.day - 1) % 7]} (day ${call.day}) at ${String(call.hour).padStart(2, "0")}:00`;
+}
 // A capability claim in the agent's own words (outside a {{claim}} slot). Deliberately broad: a
 // false alarm costs a redraft, a missed claim costs the owner's trust.
 // Words that describe what a product does or how well, outside a claim slot (live run, 21 Dec:
@@ -123,9 +145,11 @@ export function check(input: PolicyInput): PolicyResult {
   }
 
   if (tool === "send_message" && prospect) {
-    const draft = String(args.body ?? "");
-    const subject = String(args.subject ?? "");
-    const own = freeText(`${subject}\n${draft}`);
+    const withCall = (t: string) => (prospect.call ? t.replace(/\{\{\s*call\s*\}\}/g, callText(prospect.call)) : t);
+    const usesCall = /\{\{\s*call\s*\}\}/.test(`${args.subject ?? ""}\n${args.body ?? ""}`);
+    const draft = withCall(String(args.body ?? ""));
+    const subject = withCall(String(args.subject ?? ""));
+    const own = freeText(`${String(args.subject ?? "")}\n${String(args.body ?? "")}`);
     const rendered = render(draft, input.products, productId);
     result.rendered = { ...rendered, subject: render(subject, input.products, productId).body };
     const firstTouch = prospect.outbound === 0;
@@ -133,8 +157,12 @@ export function check(input: PolicyInput): PolicyResult {
     const isFollowUp = !firstTouch && prospect.awaiting_reply;
 
     if (ruleOf("contact_only_qualified") && (prospect.stage === "new" || prospect.stage === "not_fit")) raise("never", ruleOf("contact_only_qualified")!, "not qualified as a fit");
+    if (usesCall && !prospect.call) raise("never", "floor", "{{call}} used but no call is booked: book the call first (book_call), then write {{call}}");
+    else if (OWN_CALL_TIME.test(own)) raise("never", "floor", `a day or time written in your own words ("${own.match(OWN_CALL_TIME)![0]}"); write the booked call as {{call}}, which the calendar fills in, and do not propose times: book_call picks the slot`);
     if (rendered.unknown_slots.length) raise("never", ruleOf("claims_need_evidence") ?? "floor", `unknown slots ${rendered.unknown_slots.join(", ")}`);
     const claimRule = ruleOf("claims_need_evidence");
+    const repeated = repeatedClaim(String(args.body ?? ""), input.products, productId);
+    if (claimRule && repeated) raise("never", claimRule, `claim ${repeated} is said in your own words next to its slot; the slot is the whole sentence, keep only {{claim:${repeated}}}`);
     if (claimRule && OWN_CLAIM.test(own)) raise("never", claimRule, `a capability claim in the agent's own words: "${own.match(OWN_CLAIM)?.[0]}"`);
     // The pilot agent reports an order's state as the delivery service gave it; that is not a capability claim.
     else if (claimRule && agent.id !== "pilot" && OWN_CAPABILITY.test(own)) raise("never", claimRule, `capability words outside a claim slot: "${own.match(OWN_CAPABILITY)?.[0]}"; use {{claim:E#}} instead`);
@@ -208,8 +236,10 @@ export function check(input: PolicyInput): PolicyResult {
   }
 
   // Approval already given lifts wait_approval (and only that).
-  if (input.approved && result.tier === "wait_approval") {
-    result.tier = "act_and_tell";
+  // The reason is written even when nothing waits any more (the trust count may have been
+  // reached meanwhile), so the trace always shows which actions the owner approved.
+  if (input.approved && result.tier !== "never") {
+    if (result.tier === "wait_approval") result.tier = "act_and_tell";
     result.reasons.push("approved by the owner");
   }
   return result;

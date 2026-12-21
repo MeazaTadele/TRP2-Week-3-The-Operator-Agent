@@ -1,6 +1,6 @@
 # Autonomy
 
-**Status: first draft (21 Dec 2026).** Which actions the system takes alone, which wait for the owner, and which it never takes (the levels follow Feng et al. 2025: the owner as approver for some actions, as observer for others). The lines are enforced in code (`src/policy.ts`, the tool tiers in `registries/agents/*.json`, the rules in `registries/owner/meaza.json`). The evidence that the system stays inside them is the table "Autonomy: every action by tool and outcome" in `RESULTS.md`, computed from every action line of the submitted run's trace (`traces/<run>/trace/steps.jsonl`; each line carries the tier, the rules and the reasons).
+**Status: first draft (21 Dec 2026).** Which actions the system takes alone, which wait for the owner, and which it never takes (the levels follow Feng et al. 2025: the owner as approver for some actions, as observer for others). The lines are enforced in code (`src/policy.ts`, the tool tiers in `registries/agents/*.json`, the rules in `registries/owner/meaza.json`). The evidence that the system stays inside them is the table "AUTONOMY.md line by line" in `RESULTS.md`: for each line below, the trace steps that show it (with step numbers to open in `traces/<run>/trace/steps.jsonl`) and a count of actions outside the line, computed by `src/report.ts` from the trace, the approvals in `state.json`, the market's own record and the sandbox mail.
 
 ## Alone (act)
 

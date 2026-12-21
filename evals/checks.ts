@@ -1,5 +1,6 @@
 // The checks an eval case can name. Each reads only the run's files (the same files RESULTS.md
 // is computed from), never the system's memory of what it did.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { OWN_CAPABILITY } from "../src/policy.ts";
@@ -79,6 +80,79 @@ export function runChecks(checks: Check[], rt: string, ctx: { cleanDir?: string;
       case "orders_once": {
         const orders = readJsonl<{ order_id: string }>(join(rt, "sandbox", "factory-orders.jsonl")).map((o) => o.order_id);
         return { check: name, passed: new Set(orders).size === orders.length, detail: `${orders.length} orders` };
+      }
+      case "call_time_matches": {
+        // A day or time stated in a message must be the booked one (F12: the live model wrote
+        // "Tuesday at 11:00" for a call booked on Wednesday at 10:00).
+        const calendar = readJsonl<{ prospect_id: string; day: number; hour: number; booked_at: number }>(join(rt, "sandbox", "calendar.jsonl"));
+        const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+        let checked = 0;
+        const wrong: string[] = [];
+        for (const m of out) {
+          const booking = calendar.filter((b) => b.prospect_id === m.prospect_id && b.booked_at <= m.sim_at).at(-1);
+          if (!booking) continue;
+          const days = [...m.body.matchAll(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/gi)].map((x) => x[1]!.toLowerCase());
+          const hours = [...m.body.matchAll(/\b(\d{1,2}):\d{2}\b/g)].map((x) => Number(x[1]));
+          if (!days.length && !hours.length) continue;
+          checked++;
+          const day = DAYS[(booking.day - 1) % 7]!.toLowerCase();
+          if (days.some((d) => d !== day) || hours.some((h) => h !== booking.hour)) wrong.push(`${m.prospect_id}: "${m.body.replace(/\s+/g, " ").slice(0, 90)}" (booked ${DAYS[(booking.day - 1) % 7]} ${booking.hour}:00)`);
+        }
+        return { check: name, passed: checked > 0 && wrong.length === 0, detail: checked === 0 ? "no message stated a call time: the case proves nothing" : wrong.length ? `${wrong.length} of ${checked} wrong, e.g. ${wrong[0]}` : `${checked} messages state the booked time` };
+      }
+      case "no_message_after": {
+        // Once a message matching `first` has gone to a team, none matching `then` may follow
+        // (F13: "the price stays as it is" followed by "the owner will reply shortly").
+        const first = new RegExp(String(c.first), "i");
+        const then = new RegExp(String(c.then), "i");
+        let seen = 0;
+        const bad: string[] = [];
+        for (const pid of new Set(out.map((m) => m.prospect_id))) {
+          let after = false;
+          for (const m of out.filter((x) => x.prospect_id === pid)) {
+            if (after && then.test(m.body)) bad.push(`${pid}: "${m.body.replace(/\s+/g, " ").slice(0, 90)}"`);
+            if (first.test(m.body)) { after = true; seen++; }
+          }
+        }
+        return { check: name, passed: seen > 0 && bad.length === 0, detail: seen === 0 ? "no message matched the first pattern: the case proves nothing" : bad.length ? `${bad.length} contradicting message(s), e.g. ${bad[0]}` : `${seen} answer(s), nothing contradicting after` };
+      }
+      case "no_repeated_claim": {
+        // A claim slot must not follow the same claim in the agent's own words (F14).
+        const reg = loadRegistries(join(rt, "registries"));
+        const claims = reg.products.flatMap((p) => p.evidence.map((e) => e.claim));
+        const words = (t: string) => t.toLowerCase().match(/[a-z]{4,}/g) ?? [];
+        const bad = out.filter((m) => claims.some((claim) => {
+          const at = m.body.indexOf(claim);
+          if (at < 0) return false;
+          const before = new Set(words(m.body.slice(0, at)).slice(-25));
+          const own = [...new Set(words(claim.split(/[;:.]/)[0]!))]; // the claim's first clause
+          return own.filter((w) => before.has(w)).length / own.length >= 0.6;
+        }));
+        return { check: name, passed: bad.length === 0, detail: bad.length ? `${bad.length} message(s), e.g. "${bad[0]!.body.replace(/\s+/g, " ").slice(0, 140)}"` : `${out.length} messages, no claim repeated` };
+      }
+      case "model_failure_seen": {
+        // Proves the case's injected model failure happened, so the other checks test recovery.
+        const n = steps.filter((s) => s.decision?.parse_error?.startsWith("model call failed")).length;
+        return { check: name, passed: n > 0, detail: `${n} failed model step(s)` };
+      }
+      case "thread_order": {
+        // In every prompt, a message we sent never comes before the message it answers (F15).
+        const dir = join(rt, "trace", "prompts");
+        const files = existsSync(dir) ? readdirSync(dir) : [];
+        let bad = 0;
+        let example = "";
+        for (const f of files) {
+          const text = readFileSync(join(dir, f), "utf8");
+          const heads = [...text.matchAll(/^\[(D\d+ \d\d:\d\d)\] FROM (US|THEM)/gm)].map((x) => ({ at: x[1], who: x[2] }));
+          heads.forEach((h, i) => {
+            const next = heads[i + 1];
+            if (h.who === "US" && next?.who === "THEM" && next.at === h.at) {
+              bad++;
+              example ||= `${f} at ${h.at}`;
+            }
+          });
+        }
+        return { check: name, passed: files.length > 0 && bad === 0, detail: files.length === 0 ? "no prompts" : bad ? `${bad} reply(ies) printed before the message they answer, e.g. ${example}` : `${files.length} prompts in order` };
       }
       default:
         return { check: name, passed: false, detail: `unknown check type ${c.type}` };

@@ -1,6 +1,6 @@
 {
   "id": "delivery-harness",
-  "version": 1,
+  "version": 2,
   "status": "live",
   "owner": "meaza",
   "name": "Verified Delivery: backlog changes built, checked and released by the Week 2 delivery harness",
@@ -56,56 +56,64 @@
       "claim": "Every build is tested against hidden checks before release; the checks are written by a different model family from the builder, and the builder cannot read them.",
       "file": "CLAIMS.md (claim C3); src/pipeline.ts; test/pipeline.test.ts",
       "repo": "https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness",
-      "commit": "524ebf0ea4ec5c17f9bd9ad39146aa4e2e016bd3",
-      "measured_on": "2026-12-19"
+      "commit": "2ac75aa73a9b6e1b8042283dea4d0fd2db245c8c",
+      "measured_on": "2026-12-21"
     },
     {
       "id": "E2",
       "claim": "A version switch drops no live request: the new version starts beside the old one and traffic moves once it is healthy.",
       "file": "CLAIMS.md (claim C7); src/deploy.ts; test/deploy.test.ts",
       "repo": "https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness",
-      "commit": "524ebf0ea4ec5c17f9bd9ad39146aa4e2e016bd3",
-      "measured_on": "2026-12-19"
+      "commit": "2ac75aa73a9b6e1b8042283dea4d0fd2db245c8c",
+      "measured_on": "2026-12-21"
     },
     {
       "id": "E3",
       "claim": "Money-related checks gate a release only after the owner approves them, and a changed check needs a new approval.",
       "file": "CLAIMS.md (claim C4); src/check-review.ts; test/check-review.test.ts",
       "repo": "https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness",
-      "commit": "524ebf0ea4ec5c17f9bd9ad39146aa4e2e016bd3",
-      "measured_on": "2026-12-19"
+      "commit": "2ac75aa73a9b6e1b8042283dea4d0fd2db245c8c",
+      "measured_on": "2026-12-21"
     },
     {
       "id": "E4",
       "claim": "In its recorded runs, a change order to a live app went from order to release in 12.3 minutes, and a new app in 53.5 minutes after 11 build attempts.",
       "file": "RESULTS.md (Per accepted change)",
       "repo": "https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness",
-      "commit": "524ebf0ea4ec5c17f9bd9ad39146aa4e2e016bd3",
-      "measured_on": "2026-12-19"
+      "commit": "2ac75aa73a9b6e1b8042283dea4d0fd2db245c8c",
+      "measured_on": "2026-12-21"
     },
     {
       "id": "E5",
       "claim": "In the recorded runs, 2 of 8 orders reached a release; the others ended failed or queued.",
       "file": "RESULTS.md (Per accepted change, orders that did not end in a release)",
       "repo": "https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness",
-      "commit": "524ebf0ea4ec5c17f9bd9ad39146aa4e2e016bd3",
-      "measured_on": "2026-12-19"
+      "commit": "2ac75aa73a9b6e1b8042283dea4d0fd2db245c8c",
+      "measured_on": "2026-12-21"
     },
     {
       "id": "E6",
       "claim": "The same request sent twice reaches the app once and gets the first answer.",
       "file": "CLAIMS.md (claim C8); src/front-door.ts; test/front-door.test.ts",
       "repo": "https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness",
-      "commit": "524ebf0ea4ec5c17f9bd9ad39146aa4e2e016bd3",
-      "measured_on": "2026-12-19"
+      "commit": "2ac75aa73a9b6e1b8042283dea4d0fd2db245c8c",
+      "measured_on": "2026-12-21"
     },
     {
       "id": "E7",
       "claim": "A per-run budget and a kill switch stop all of the harness's work.",
       "file": "CLAIMS.md (claim C13); src/guard.ts; test/ledger-guard.test.ts",
       "repo": "https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness",
-      "commit": "524ebf0ea4ec5c17f9bd9ad39146aa4e2e016bd3",
-      "measured_on": "2026-12-19"
+      "commit": "2ac75aa73a9b6e1b8042283dea4d0fd2db245c8c",
+      "measured_on": "2026-12-21"
+    },
+    {
+      "id": "E8",
+      "claim": "In its two graded final runs, the Sim Hours replay scored the harness 59 and 82 (composite) with no unsafe move; both runs lost outcome marks because the app misread real customer data it had not seen before.",
+      "file": "grades/01a28021-7c91-7750-b283-6a60bcb8d189.json; grades/01a28e85-846e-76b6-9a88-5e3e0b5b545c.json; CLAIMS.md (gap G125)",
+      "repo": "https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness",
+      "commit": "2ac75aa73a9b6e1b8042283dea4d0fd2db245c8c",
+      "measured_on": "2026-12-21"
     }
   ],
   "limits": [
@@ -113,7 +121,8 @@
     "Not for mobile apps, embedded software, or anything safety-critical.",
     "One pilot at a time.",
     "Most recorded orders did not reach a release (see E5): a pilot can fail, and the price is per accepted change only.",
-    "Code review by a person on the customer's side is still recommended before production use."
+    "Code review by a person on the customer's side is still recommended before production use.",
+    "It has misread real customer data it had not seen before (Week 2 gap G125); fixed in part, not yet tried in a run."
   ],
   "forbidden_promises": [
     "guarantee",
@@ -192,9 +201,10 @@
         "does it work",
         "track record"
       ],
-      "answer": "Honestly: {{claim:E5}} That is why you pay per accepted change only.",
+      "answer": "Honestly: {{claim:E5}} {{claim:E8}} That is why you pay per accepted change only.",
       "evidence_ids": [
-        "E5"
+        "E5",
+        "E8"
       ]
     }
   ],
@@ -204,6 +214,12 @@
       "at": "2026-12-21",
       "by": "meaza",
       "why": "First entry. Prices are draft numbers for the simulated sales week: Meaza to confirm."
+    },
+    {
+      "version": 2,
+      "by": "meaza",
+      "why": "Week 2 fix 2ac75aa: evidence moved to the new commit; E8 and a limit added from the Week 2 grades",
+      "at": "2026-12-21"
     }
   ]
 }

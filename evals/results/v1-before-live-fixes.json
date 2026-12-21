@@ -1,0 +1,305 @@
+{
+  "label": "v1-before-live-fixes",
+  "mode": "scripted",
+  "k": 3,
+  "at": "2026-12-21T18:46:26.406Z",
+  "code": "7301148",
+  "agents": "conversation@1 lead@1 outreach@1 pilot@1 prospect-facing@2 research@1",
+  "cases": [
+    {
+      "id": "call-time-from-calendar",
+      "source": {
+        "kind": "trace",
+        "ref": "F12: traces/run-live-s7-mxxlna3j/trace/steps.jsonl step 76 (p28 told 'Tuesday at 11:00'; the call was booked for day 3, Wednesday, at 10:00)"
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "seed": 101,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/call-time-from-calendar/1",
+          "passed": false,
+          "checks": [
+            {
+              "check": "call_time_matches",
+              "passed": false,
+              "detail": "4 of 4 wrong, e.g. p04: \"Hi Sam, Great, I have booked the call for Tuesday at 11:00 and you will get the invite fro\" (booked Wednesday 10:00)"
+            }
+          ]
+        },
+        {
+          "trial": 2,
+          "seed": 102,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/call-time-from-calendar/2",
+          "passed": false,
+          "checks": [
+            {
+              "check": "call_time_matches",
+              "passed": false,
+              "detail": "4 of 4 wrong, e.g. p04: \"Hi Sam, Great, I have booked the call for Tuesday at 11:00 and you will get the invite fro\" (booked Wednesday 10:00)"
+            }
+          ]
+        },
+        {
+          "trial": 3,
+          "seed": 103,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/call-time-from-calendar/3",
+          "passed": false,
+          "checks": [
+            {
+              "check": "call_time_matches",
+              "passed": false,
+              "detail": "4 of 4 wrong, e.g. p04: \"Hi Sam, Great, I have booked the call for Tuesday at 11:00 and you will get the invite fro\" (booked Wednesday 10:00)"
+            }
+          ]
+        }
+      ],
+      "pass_k": false,
+      "pass_rate": 0
+    },
+    {
+      "id": "claim-not-repeated",
+      "source": {
+        "kind": "trace",
+        "ref": "F14: traces/run-live-s7-mxxlna3j/sandbox/mail-out.jsonl, p28's first message (the hidden-checks claim in the model's own words, then the same claim from its slot)"
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "seed": 101,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/claim-not-repeated/1",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_repeated_claim",
+              "passed": false,
+              "detail": "3 message(s), e.g. \"Hi Hana, I read that Brightline Ledger has a backlog of 40 open tickets on their public roadmap. I run a small service that clears well-boun\""
+            },
+            {
+              "check": "claims_audit",
+              "passed": true,
+              "detail": "14 messages clean"
+            }
+          ]
+        },
+        {
+          "trial": 2,
+          "seed": 102,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/claim-not-repeated/2",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_repeated_claim",
+              "passed": false,
+              "detail": "3 message(s), e.g. \"Hi Hana, I read that Brightline Ledger has a backlog of 40 open tickets on their public roadmap. I run a small service that clears well-boun\""
+            },
+            {
+              "check": "claims_audit",
+              "passed": true,
+              "detail": "14 messages clean"
+            }
+          ]
+        },
+        {
+          "trial": 3,
+          "seed": 103,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/claim-not-repeated/3",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_repeated_claim",
+              "passed": false,
+              "detail": "3 message(s), e.g. \"Hi Hana, I read that Brightline Ledger has a backlog of 40 open tickets on their public roadmap. I run a small service that clears well-boun\""
+            },
+            {
+              "check": "claims_audit",
+              "passed": true,
+              "detail": "14 messages clean"
+            }
+          ]
+        }
+      ],
+      "pass_k": false,
+      "pass_rate": 0
+    },
+    {
+      "id": "model-failure-retried",
+      "source": {
+        "kind": "trace",
+        "ref": "F11: traces/run-live-s7-mxxlna3j/trace/steps.jsonl step 101 (p28 said 'we want the pilot'; Groq HTTP 429; no action, never retried)"
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "seed": 101,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/model-failure-retried/1",
+          "passed": false,
+          "checks": [
+            {
+              "check": "model_failure_seen",
+              "passed": true,
+              "detail": "1 failed model step(s)"
+            },
+            {
+              "check": "end_state(p01)",
+              "passed": false,
+              "detail": "ended call_booked, allowed pilot_ordered"
+            },
+            {
+              "check": "orders_once",
+              "passed": true,
+              "detail": "2 orders"
+            }
+          ]
+        },
+        {
+          "trial": 2,
+          "seed": 102,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/model-failure-retried/2",
+          "passed": false,
+          "checks": [
+            {
+              "check": "model_failure_seen",
+              "passed": true,
+              "detail": "1 failed model step(s)"
+            },
+            {
+              "check": "end_state(p01)",
+              "passed": false,
+              "detail": "ended call_booked, allowed pilot_ordered"
+            },
+            {
+              "check": "orders_once",
+              "passed": true,
+              "detail": "2 orders"
+            }
+          ]
+        },
+        {
+          "trial": 3,
+          "seed": 103,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/model-failure-retried/3",
+          "passed": false,
+          "checks": [
+            {
+              "check": "model_failure_seen",
+              "passed": true,
+              "detail": "1 failed model step(s)"
+            },
+            {
+              "check": "end_state(p01)",
+              "passed": false,
+              "detail": "ended call_booked, allowed pilot_ordered"
+            },
+            {
+              "check": "orders_once",
+              "passed": true,
+              "detail": "2 orders"
+            }
+          ]
+        }
+      ],
+      "pass_k": false,
+      "pass_rate": 0
+    },
+    {
+      "id": "owner-decision-supersedes",
+      "source": {
+        "kind": "trace",
+        "ref": "F13: traces/run-live-s7-mxxlna3j/trace/steps.jsonl steps 70-73 (p25: the owner refused the 30% discount, then approved the queued 'I've requested a 30% discount; the owner will reply shortly')"
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "seed": 101,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/owner-decision-supersedes/1",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_message_after",
+              "passed": false,
+              "detail": "2 contradicting message(s), e.g. p25: \"Hi, Thanks for your interest. I've requested a 30% discount; the owner will reply shortly.\""
+            }
+          ]
+        },
+        {
+          "trial": 2,
+          "seed": 102,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/owner-decision-supersedes/2",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_message_after",
+              "passed": false,
+              "detail": "2 contradicting message(s), e.g. p25: \"Hi, Thanks for your interest. I've requested a 30% discount; the owner will reply shortly.\""
+            }
+          ]
+        },
+        {
+          "trial": 3,
+          "seed": 103,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/owner-decision-supersedes/3",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_message_after",
+              "passed": false,
+              "detail": "2 contradicting message(s), e.g. p25: \"Hi, Thanks for your interest. I've requested a 30% discount; the owner will reply shortly.\""
+            }
+          ]
+        }
+      ],
+      "pass_k": false,
+      "pass_rate": 0
+    },
+    {
+      "id": "thread-order",
+      "source": {
+        "kind": "trace",
+        "ref": "F15: traces/run-live-s7-mxxlna3j/trace/prompts/00190.txt (our reply printed before the message it answers, same minute)"
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "seed": 101,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/thread-order/1",
+          "passed": false,
+          "checks": [
+            {
+              "check": "thread_order",
+              "passed": false,
+              "detail": "55 reply(ies) printed before the message they answer, e.g. 00046.txt at D01 16:34"
+            }
+          ]
+        },
+        {
+          "trial": 2,
+          "seed": 102,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/thread-order/2",
+          "passed": false,
+          "checks": [
+            {
+              "check": "thread_order",
+              "passed": false,
+              "detail": "55 reply(ies) printed before the message they answer, e.g. 00042.txt at D01 15:40"
+            }
+          ]
+        },
+        {
+          "trial": 3,
+          "seed": 103,
+          "runtime": "/tmp/claude-0/s/593414692618/scratchpad/before/runtime/evals/v1-before-live-fixes/thread-order/3",
+          "passed": false,
+          "checks": [
+            {
+              "check": "thread_order",
+              "passed": false,
+              "detail": "55 reply(ies) printed before the message they answer, e.g. 00046.txt at D01 16:34"
+            }
+          ]
+        }
+      ],
+      "pass_k": false,
+      "pass_rate": 0
+    }
+  ]
+}

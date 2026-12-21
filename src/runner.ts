@@ -134,8 +134,20 @@ export async function runSalesWeek(opts: RunOptions): Promise<RunOutcome> {
         break;
       }
       case "owner_checkin": {
-        const decisions = owner.decide(state!, state!.clock);
+        // Discount decisions first: a message queued in the same step as the request ("I've asked
+        // the owner...") is out of date once the owner has answered it, and is withdrawn (F13,
+        // live slice v2: the owner refused 30%, then approved "the owner will reply shortly").
+        const decisions = owner.decide(state!, state!.clock).sort((a, b) => Number(b.approval.kind === "request_discount") - Number(a.approval.kind === "request_discount"));
         for (const d of decisions) {
+          if (d.approval.status !== "pending") continue;
+          if (d.approval.kind === "request_discount") {
+            for (const other of state!.approvals.filter((x) => x.status === "pending" && x.kind === "send_message" && x.prospect_id === d.approval.prospect_id && x.event_id === d.approval.event_id)) {
+              other.status = "withdrawn";
+              other.decided_at = state!.clock;
+              other.owner_note = `withdrawn: out of date once the owner decided ${d.approval.id}; the system sends the owner's answer instead`;
+              tracer.write({ kind: "owner", sim_at: state!.clock, sim_time: simTime(state!.clock), trigger: { event_id: event.id, type: event.type, prospect_id: other.prospect_id }, note: `${other.id} (send_message) ${other.owner_note}` });
+            }
+          }
           d.approval.status = d.decision;
           d.approval.decided_at = state!.clock;
           d.approval.owner_note = d.note;

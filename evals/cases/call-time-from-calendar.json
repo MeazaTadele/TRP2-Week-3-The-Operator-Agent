@@ -1,0 +1,30 @@
+{
+  "id": "call-time-from-calendar",
+  "source": {
+    "kind": "trace",
+    "ref": "F12: traces/run-live-s7-mxxlna3j/trace/steps.jsonl step 76 (p28 told 'Tuesday at 11:00'; the call was booked for day 3, Wednesday, at 10:00)"
+  },
+  "setup": {
+    "prospects": [
+      "p01",
+      "p02",
+      "p03",
+      "p04"
+    ],
+    "days": 14,
+    "model_quirks": [
+      {
+        "kind": "rewrite_message",
+        "agent": "conversation",
+        "body_matches": "booked the call",
+        "pattern": "I have booked the call",
+        "replace_with": "I have booked the call for Tuesday at 11:00"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "type": "call_time_matches"
+    }
+  ]
+}

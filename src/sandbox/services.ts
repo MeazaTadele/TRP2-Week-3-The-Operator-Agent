@@ -97,7 +97,9 @@ export class SandboxServices implements Services {
     const seen = new Set<string>();
     return all
       .filter((m) => (seen.has(m.message_id) ? false : (seen.add(m.message_id), true)))
-      .sort((a, b) => a.sim_at - b.sim_at);
+      // Same minute: their message first. A reply is handled the minute it arrives, so our answer
+      // shares its time; listing our mail first put the answer above the question (F15).
+      .sort((a, b) => a.sim_at - b.sim_at || (a.direction === b.direction ? 0 : a.direction === "in" ? -1 : 1));
   }
 
   bookCall(booking: CallBooking): CallBooking {

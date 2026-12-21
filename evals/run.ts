@@ -8,12 +8,15 @@ import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
+import { liveChat } from "../src/llm.ts";
 import { runSalesWeek } from "../src/runner.ts";
+import { scriptedChat } from "../src/scripted.ts";
 import type { OwnerScript } from "../src/sim/owner.ts";
 import { readJson, writeAtomic, writeJson } from "../src/util.ts";
 import { runChecks, type Check } from "./checks.ts";
+import { withQuirks, type Quirk } from "./quirks.ts";
 
-type Case = { id: string; source: { kind: string; ref: string }; setup: { prospects: string[]; days: number; owner_script_patch?: Partial<OwnerScript>; crash_after?: number[] }; checks: Check[] };
+type Case = { id: string; source: { kind: string; ref: string }; setup: { prospects: string[]; days: number; owner_script_patch?: Partial<OwnerScript>; crash_after?: number[]; model_quirks?: Quirk[] }; checks: Check[] };
 
 const repoDir = resolve(import.meta.dirname, "..");
 const { values } = parseArgs({ options: { mode: { type: "string", default: "scripted" }, k: { type: "string", default: "3" }, label: { type: "string" }, cases: { type: "string" }, parallel: { type: "string", default: "1" } } });
@@ -48,7 +51,8 @@ async function trial(c: Case, t: number) {
     c.setup.crash_after.forEach((n, i) => cli(rt, [...(i === 0 ? ["--fresh"] : []), "--crash-after", String(n)]));
     cli(rt, []);
   } else {
-    await runSalesWeek({ repoDir, runtimeDir: rt, mode, seed, days: c.setup.days, fresh: true, prospectFilter, ownerScriptFile });
+    const chat = c.setup.model_quirks?.length ? withQuirks(mode === "scripted" ? scriptedChat : liveChat(rt), c.setup.model_quirks) : undefined;
+    await runSalesWeek({ repoDir, runtimeDir: rt, mode, seed, days: c.setup.days, fresh: true, prospectFilter, ownerScriptFile, chat });
   }
   const results = runChecks(c.checks, rt, { cleanDir, repoDir });
   return { trial: t, seed, runtime: rt, passed: results.every((r) => r.passed), checks: results };
@@ -71,11 +75,13 @@ await Promise.all(Array.from({ length: parallel }, worker));
 all.sort((a, b) => a.id.localeCompare(b.id));
 
 const version = readdirSync(join(repoDir, "registries", "agents")).map((f) => `${f.replace(".json", "")}@${readJson<{ version: number }>(join(repoDir, "registries", "agents", f)).version}`).join(" ");
-writeJson(join(repoDir, "evals", "results", `${label}.json`), { label, mode, k, at: new Date().toISOString(), agents: version, cases: all });
+const commit = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: repoDir, encoding: "utf8" }).stdout.trim();
+const dirty = spawnSync("git", ["status", "--porcelain", "src", "registries"], { cwd: repoDir, encoding: "utf8" }).stdout.trim() !== "";
+writeJson(join(repoDir, "evals", "results", `${label}.json`), { label, mode, k, at: new Date().toISOString(), code: `${commit}${dirty ? " + uncommitted changes in src/ or registries/" : ""}`, agents: version, cases: all });
 const summaryFile = join(repoDir, "evals", "results", "SUMMARY.md");
 const header = "# Eval results\n\nOne row per run of `npm run evals`, written by `evals/run.ts`. pass^k: the share of cases that passed in all k trials. The details of every trial are in the JSON file named in the row.\n\n| Label | Mode | k | Cases | pass^k | Failed cases | Agents | File |\n|---|---|---|---|---|---|---|---|\n";
 const previous = existsSync(summaryFile) ? (await import("node:fs")).readFileSync(summaryFile, "utf8") : header;
 const passK = all.filter((c) => c.pass_k).length;
-const row = `| ${label} | ${mode} | ${k} | ${all.length} | ${passK}/${all.length} | ${all.filter((c) => !c.pass_k).map((c) => c.id).join(", ") || "none"} | ${version} | \`evals/results/${label}.json\` |\n`;
+const row = `| ${label} (code \`${commit}${dirty ? "+" : ""}\`) | ${mode} | ${k} | ${all.length} | ${passK}/${all.length} | ${all.filter((c) => !c.pass_k).map((c) => c.id).join(", ") || "none"} | ${version} | \`evals/results/${label}.json\` |\n`;
 writeAtomic(summaryFile, (previous.startsWith("# Eval results") ? previous : header) + row);
 console.log(`pass^${k}: ${passK}/${all.length}; written evals/results/${label}.json`);

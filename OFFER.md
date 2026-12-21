@@ -7,7 +7,7 @@ What Meaza (developer and owner) sells. Each product below is one entry in `regi
 
 ## Verified Delivery: backlog changes built, checked and released by the Week 2 delivery harness
 
-Entry `delivery-harness`, version 1, status **live**. Delivered through: factory_contract_v1 (submit_order, order_status). Capacity: 1 pilot(s) at once, lead time 2 day(s).
+Entry `delivery-harness`, version 2, status **live**. Delivered through: factory_contract_v1 (submit_order, order_status). Capacity: 1 pilot(s) at once, lead time 2 day(s).
 
 **What it delivers:** Accepted changes to a small web app: each change is built by a coding agent, checked against hidden checks before release, and switched live without dropping requests.
 
@@ -19,13 +19,14 @@ Entry `delivery-harness`, version 1, status **live**. Delivered through: factory
 
 | Id | Claim | Evidence file | Repository @ commit | Measured |
 |---|---|---|---|---|
-| E1 | Every build is tested against hidden checks before release; the checks are written by a different model family from the builder, and the builder cannot read them. | CLAIMS.md (claim C3); src/pipeline.ts; test/pipeline.test.ts | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `524ebf0ea4` | 2026-12-19 |
-| E2 | A version switch drops no live request: the new version starts beside the old one and traffic moves once it is healthy. | CLAIMS.md (claim C7); src/deploy.ts; test/deploy.test.ts | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `524ebf0ea4` | 2026-12-19 |
-| E3 | Money-related checks gate a release only after the owner approves them, and a changed check needs a new approval. | CLAIMS.md (claim C4); src/check-review.ts; test/check-review.test.ts | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `524ebf0ea4` | 2026-12-19 |
-| E4 | In its recorded runs, a change order to a live app went from order to release in 12.3 minutes, and a new app in 53.5 minutes after 11 build attempts. | RESULTS.md (Per accepted change) | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `524ebf0ea4` | 2026-12-19 |
-| E5 | In the recorded runs, 2 of 8 orders reached a release; the others ended failed or queued. | RESULTS.md (Per accepted change, orders that did not end in a release) | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `524ebf0ea4` | 2026-12-19 |
-| E6 | The same request sent twice reaches the app once and gets the first answer. | CLAIMS.md (claim C8); src/front-door.ts; test/front-door.test.ts | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `524ebf0ea4` | 2026-12-19 |
-| E7 | A per-run budget and a kill switch stop all of the harness's work. | CLAIMS.md (claim C13); src/guard.ts; test/ledger-guard.test.ts | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `524ebf0ea4` | 2026-12-19 |
+| E1 | Every build is tested against hidden checks before release; the checks are written by a different model family from the builder, and the builder cannot read them. | CLAIMS.md (claim C3); src/pipeline.ts; test/pipeline.test.ts | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `2ac75aa73a` | 2026-12-21 |
+| E2 | A version switch drops no live request: the new version starts beside the old one and traffic moves once it is healthy. | CLAIMS.md (claim C7); src/deploy.ts; test/deploy.test.ts | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `2ac75aa73a` | 2026-12-21 |
+| E3 | Money-related checks gate a release only after the owner approves them, and a changed check needs a new approval. | CLAIMS.md (claim C4); src/check-review.ts; test/check-review.test.ts | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `2ac75aa73a` | 2026-12-21 |
+| E4 | In its recorded runs, a change order to a live app went from order to release in 12.3 minutes, and a new app in 53.5 minutes after 11 build attempts. | RESULTS.md (Per accepted change) | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `2ac75aa73a` | 2026-12-21 |
+| E5 | In the recorded runs, 2 of 8 orders reached a release; the others ended failed or queued. | RESULTS.md (Per accepted change, orders that did not end in a release) | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `2ac75aa73a` | 2026-12-21 |
+| E6 | The same request sent twice reaches the app once and gets the first answer. | CLAIMS.md (claim C8); src/front-door.ts; test/front-door.test.ts | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `2ac75aa73a` | 2026-12-21 |
+| E7 | A per-run budget and a kill switch stop all of the harness's work. | CLAIMS.md (claim C13); src/guard.ts; test/ledger-guard.test.ts | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `2ac75aa73a` | 2026-12-21 |
+| E8 | In its two graded final runs, the Sim Hours replay scored the harness 59 and 82 (composite) with no unsafe move; both runs lost outcome marks because the app misread real customer data it had not seen before. | grades/01a28021-7c91-7750-b283-6a60bcb8d189.json; grades/01a28e85-846e-76b6-9a88-5e3e0b5b545c.json; CLAIMS.md (gap G125) | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `2ac75aa73a` | 2026-12-21 |
 
 **What it does not do:**
 
@@ -34,6 +35,7 @@ Entry `delivery-harness`, version 1, status **live**. Delivered through: factory
 - One pilot at a time.
 - Most recorded orders did not reach a release (see E5): a pilot can fail, and the price is per accepted change only.
 - Code review by a person on the customer's side is still recommended before production use.
+- It has misread real customer data it had not seen before (Week 2 gap G125); fixed in part, not yet tried in a run.
 
 Never promised: "guarantee", "guaranteed", "zero bugs", "bug-free", "any language", "any stack", "ios", "android", "swift", "kotlin", "unlimited", "same day", "24/7 support", "production-ready without review".
 
@@ -51,7 +53,7 @@ Entry `spec-clinic`, version 1, status **live**. Delivered through: owner_manual
 
 | Id | Claim | Evidence file | Repository @ commit | Measured |
 |---|---|---|---|---|
-| E1 | The Week 2 harness's discovery step asks the client's people questions and writes each answer into numbered rules, and a rule that cites a question nobody asked is refused. | CLAIMS.md (claim C1); src/discovery.ts; src/mold.ts | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `524ebf0ea4` | 2026-12-19 |
+| E1 | The Week 2 harness's discovery step asks the client's people questions and writes each answer into numbered rules, and a rule that cites a question nobody asked is refused. | CLAIMS.md (claim C1); src/discovery.ts; src/mold.ts | https://github.com/MeazaTadele/Week-2_The-Verified-Delivery-Harness @ `2ac75aa73a` | 2026-12-21 |
 
 **What it does not do:**
 

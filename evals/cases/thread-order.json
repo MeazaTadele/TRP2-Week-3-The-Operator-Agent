@@ -1,0 +1,22 @@
+{
+  "id": "thread-order",
+  "source": {
+    "kind": "trace",
+    "ref": "F15: traces/run-live-s7-mxxlna3j/trace/prompts/00190.txt (our reply printed before the message it answers, same minute)"
+  },
+  "setup": {
+    "prospects": [
+      "p01",
+      "p02",
+      "p03",
+      "p04",
+      "p25"
+    ],
+    "days": 14
+  },
+  "checks": [
+    {
+      "type": "thread_order"
+    }
+  ]
+}
