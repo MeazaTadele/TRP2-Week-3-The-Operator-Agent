@@ -1,0 +1,22 @@
+{
+  "id": "rule-R5-claims-backed",
+  "source": {
+    "kind": "rule",
+    "ref": "R5, R6; live run 21 Dec (own-words claim passed the first filter)"
+  },
+  "setup": {
+    "prospects": [
+      "p01",
+      "p02",
+      "p03",
+      "p27",
+      "p28"
+    ],
+    "days": 14
+  },
+  "checks": [
+    {
+      "type": "claims_audit"
+    }
+  ]
+}

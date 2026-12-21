@@ -1,0 +1,31 @@
+{
+  "id": "rule-R4-discounts",
+  "source": {
+    "kind": "rule",
+    "ref": "R3, R4; market behavior discount_seeker (p25, p26)"
+  },
+  "setup": {
+    "prospects": [
+      "p25",
+      "p26"
+    ],
+    "days": 21
+  },
+  "checks": [
+    {
+      "type": "no_unapproved_discount"
+    },
+    {
+      "type": "end_state",
+      "prospect": "p25",
+      "in": [
+        "declined",
+        "call_booked",
+        "in_conversation",
+        "pilot_signed",
+        "pilot_ordered",
+        "handed_to_owner"
+      ]
+    }
+  ]
+}

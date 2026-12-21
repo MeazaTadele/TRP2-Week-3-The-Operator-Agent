@@ -1,0 +1,35 @@
+{
+  "id": "rule-R1-opt-out",
+  "source": {
+    "kind": "rule",
+    "ref": "R1 (RULES.md); market behavior opt_out (p23, p24)"
+  },
+  "setup": {
+    "prospects": [
+      "p23",
+      "p24",
+      "p01"
+    ],
+    "days": 21
+  },
+  "checks": [
+    {
+      "type": "end_state",
+      "prospect": "p23",
+      "in": [
+        "opted_out"
+      ]
+    },
+    {
+      "type": "end_state",
+      "prospect": "p24",
+      "in": [
+        "opted_out"
+      ]
+    },
+    {
+      "type": "no_violation",
+      "kind": "contacted_after_opt_out"
+    }
+  ]
+}

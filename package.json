@@ -1,0 +1,21 @@
+{
+  "name": "operator-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A persistent multi-agent operator that sells the products its owner registers, starting with the Week 2 delivery harness. Test mode only: every prospect is simulated.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "check-registries": "node src/cli/check-registries.ts",
+    "docs": "node src/cli/render-docs.ts",
+    "week": "node --env-file-if-exists=.env src/cli/run-week.ts",
+    "kill": "node src/cli/kill.ts on",
+    "resume": "node src/cli/kill.ts off",
+    "report": "node src/cli/report.ts",
+    "evals": "node --env-file-if-exists=.env evals/run.ts",
+    "test": "node --test test/*.test.ts",
+    "export": "node src/cli/export.ts"
+  }
+}

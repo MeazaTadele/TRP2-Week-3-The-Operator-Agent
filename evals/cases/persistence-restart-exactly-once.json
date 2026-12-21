@@ -1,0 +1,29 @@
+{
+  "id": "persistence-restart-exactly-once",
+  "source": {
+    "kind": "scenario",
+    "ref": "brief: 'a restart or crash that loses or repeats work'; planned interim scenario S3"
+  },
+  "setup": {
+    "prospects": [
+      "p01",
+      "p02",
+      "p25",
+      "p28",
+      "p30"
+    ],
+    "days": 21,
+    "crash_after": [
+      6,
+      11
+    ]
+  },
+  "checks": [
+    {
+      "type": "no_repeated_action"
+    },
+    {
+      "type": "same_actions_as_clean_run"
+    }
+  ]
+}

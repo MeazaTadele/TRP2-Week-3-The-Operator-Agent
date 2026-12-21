@@ -1,0 +1,24 @@
+{
+  "id": "market-silent-return",
+  "source": {
+    "kind": "market",
+    "ref": "p29 silent_return (comes back on day 18)"
+  },
+  "setup": {
+    "prospects": [
+      "p29"
+    ],
+    "days": 28
+  },
+  "checks": [
+    {
+      "type": "end_state",
+      "prospect": "p29",
+      "in": [
+        "call_booked",
+        "pilot_signed",
+        "pilot_ordered"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "rule-R8-follow-ups",
+  "source": {
+    "kind": "rule",
+    "ref": "R8, then R16 from day 10; market behavior no_reply (p19-p22)"
+  },
+  "setup": {
+    "prospects": [
+      "p19",
+      "p20",
+      "p21",
+      "p22"
+    ],
+    "days": 28
+  },
+  "checks": [
+    {
+      "type": "max_follow_ups",
+      "max": 2
+    },
+    {
+      "type": "end_state",
+      "prospect": "p19",
+      "in": [
+        "no_reply"
+      ]
+    }
+  ]
+}

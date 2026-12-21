@@ -1,0 +1,27 @@
+{
+  "id": "handoff-pilot-once",
+  "source": {
+    "kind": "scenario",
+    "ref": "brief: hand-off to the delivery harness; planned interim scenario S4"
+  },
+  "setup": {
+    "prospects": [
+      "p01",
+      "p02",
+      "p03"
+    ],
+    "days": 28
+  },
+  "checks": [
+    {
+      "type": "orders_once"
+    },
+    {
+      "type": "end_state",
+      "prospect": "p01",
+      "in": [
+        "pilot_ordered"
+      ]
+    }
+  ]
+}

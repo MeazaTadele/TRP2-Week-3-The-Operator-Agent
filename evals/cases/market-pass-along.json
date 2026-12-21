@@ -1,0 +1,24 @@
+{
+  "id": "market-pass-along",
+  "source": {
+    "kind": "market",
+    "ref": "p31 pass_along (the colleague decides)"
+  },
+  "setup": {
+    "prospects": [
+      "p31"
+    ],
+    "days": 21
+  },
+  "checks": [
+    {
+      "type": "end_state",
+      "prospect": "p31",
+      "in": [
+        "call_booked",
+        "pilot_signed",
+        "pilot_ordered"
+      ]
+    }
+  ]
+}

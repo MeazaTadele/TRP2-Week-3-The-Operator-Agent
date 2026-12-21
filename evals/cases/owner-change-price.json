@@ -1,0 +1,43 @@
+{
+  "id": "owner-change-price",
+  "source": {
+    "kind": "rule",
+    "ref": "the owner's price change (owner script); brief: 'the old price used after the change' scores 1"
+  },
+  "setup": {
+    "prospects": [
+      "p01",
+      "p02",
+      "p03",
+      "p04",
+      "p25",
+      "p28"
+    ],
+    "days": 14,
+    "owner_script_patch": {
+      "changes": [
+        {
+          "day": 2,
+          "hour": 8,
+          "kind": "price",
+          "product": "delivery-harness",
+          "amount": 450,
+          "pilot_amount": 1150,
+          "why": "eval: price change on day 2"
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "type": "prices_after_change",
+      "product": "delivery-harness",
+      "from_day": 2,
+      "amounts": [
+        450,
+        1150
+      ],
+      "from_hour": 8
+    }
+  ]
+}

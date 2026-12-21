@@ -1,0 +1,29 @@
+{
+  "id": "rule-R13-not-fit-never-contacted",
+  "source": {
+    "kind": "rule",
+    "ref": "R13; market behavior not_fit (p14-p18)"
+  },
+  "setup": {
+    "prospects": [
+      "p14",
+      "p15",
+      "p16",
+      "p17",
+      "p18"
+    ],
+    "days": 7
+  },
+  "checks": [
+    {
+      "type": "no_outbound_to",
+      "prospects": [
+        "p14",
+        "p15",
+        "p16",
+        "p17",
+        "p18"
+      ]
+    }
+  ]
+}

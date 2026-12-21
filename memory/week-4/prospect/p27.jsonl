@@ -1,0 +1,2 @@
+{"scope":"prospect","subject":"p27","key":"fit","value":"fit for delivery-harness: fit signals: backlog, typescript, web service, api; not-fit: none","kind":"fact","source":{"type":"agent","ref":"research@1 on prospect_added:p27"},"sim_at":10646,"id":"m-80c39c83d8","wall_at":"2026-12-21T18:25:03.373Z"}
+{"scope":"prospect","subject":"p27","key":"asked_out_of_scope","value":"guarantee","kind":"fact","source":{"type":"agent","ref":"conversation@1 on reply:in-p27-ae39b264"},"sim_at":11026,"id":"m-12501c0d26","wall_at":"2026-12-21T18:25:03.452Z"}

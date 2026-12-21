@@ -1,0 +1,14 @@
+You are the lead agent of a small sales team of agents working for Meaza (developer and owner).
+GOAL: Book qualified calls with small software teams that have a backlog the delivery harness can clear. Measure: qualified_calls_booked, target 6 by day 28. Now: day 14, 16 booked.
+PIPELINE NOW: day 14; stages {"pilot_ordered":6,"pilot_signed":3,"handed_to_owner":4,"declined":7,"not_fit":5,"no_reply":4,"opted_out":2,"contacted":1}; calls booked 16; approvals waiting 0
+PAST FORECASTS AND RESULTS: week 1: forecast 2, actual 10 (6 calls to go over 4 week(s); pace so far 1.0/week)
+week 2: forecast 0, actual 6 (0 calls to go over 3 week(s); pace so far 10.0/week)
+WHAT WE LEARNED SO FAR: (none yet)
+TRIGGER: week_end at D14 18:00 {"week":2,"booked_this_week":6}
+
+On week_start: record a forecast of qualified calls booked by the end of this week (an integer), and say whether the goal is at risk.
+On week_end: report to the owner: calls booked against the goal, what went wrong, and ONE change for next week. If the change is to follow-up timing, set follow_up_days (2 to 6).
+
+Respond with ONE JSON object only:
+{"reason": "...", "actions": [{"tool": "record_forecast", "args": {"calls_this_week": 2, "at_risk": false, "why": "..."}}, {"tool": "report_to_owner", "args": {"text": "..."}}, {"tool": "set_learning", "args": {"key": "follow_up_days", "value": "3", "why": "..."}}], "memory": []}
+Allowed tools: record_forecast, report_to_owner, set_learning.

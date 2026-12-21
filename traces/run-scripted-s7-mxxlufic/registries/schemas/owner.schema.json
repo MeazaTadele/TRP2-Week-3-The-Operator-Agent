@@ -1,0 +1,74 @@
+{
+  "$id": "owner.schema.json",
+  "title": "Owner entry: who the agents work for, the goal, what the owner approves, and the owner's rules",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "name", "contact", "goal", "approvals", "voice", "rules", "lineage"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string" },
+    "contact": { "type": "string", "pattern": "@sandbox\\.test$", "description": "Sandbox address only: test mode." },
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "measure", "target", "by_day"],
+      "properties": {
+        "statement": { "type": "string" },
+        "measure": { "type": "string", "enum": ["qualified_calls_booked", "pilots_ordered"] },
+        "target": { "type": "integer", "minimum": 1 },
+        "by_day": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "approvals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stand_in", "trust_after_clean_approvals"],
+      "properties": {
+        "stand_in": { "type": "string", "description": "Who decides when the owner is away." },
+        "trust_after_clean_approvals": { "type": "integer", "minimum": 0, "description": "First-touch messages wait for the owner until this many were approved without an edit." }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tone", "signature", "banned_phrases"],
+      "properties": {
+        "tone": { "type": "string" },
+        "signature": { "type": "string" },
+        "banned_phrases": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "owner", "scope", "check", "since_day"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^R[0-9]+$" },
+          "text": { "type": "string" },
+          "owner": { "type": "string" },
+          "scope": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["business", "product", "agent"] },
+              "ref": { "type": "string" }
+            }
+          },
+          "check": {
+            "type": "object",
+            "required": ["type"],
+            "properties": { "type": { "type": "string" } }
+          },
+          "since_day": { "type": "integer", "minimum": 1 },
+          "replaced_by": { "type": "string" }
+        }
+      }
+    },
+    "lineage": { "type": "array", "items": { "type": "object", "required": ["version", "at", "by", "why"] } }
+  }
+}

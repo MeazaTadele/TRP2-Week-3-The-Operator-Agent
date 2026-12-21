@@ -1,0 +1,88 @@
+{
+  "$id": "product.schema.json",
+  "title": "Product entry: what the owner sells, at what price, backed by which evidence, delivered through which channel",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "status", "owner", "name", "delivers", "offer", "evidence", "limits", "forbidden_promises", "delivery_channel", "capacity", "objections", "lineage"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "status": { "type": "string", "enum": ["draft", "live", "paused", "retired"] },
+    "owner": { "type": "string" },
+    "name": { "type": "string" },
+    "delivers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "for_whom", "fit_signals", "not_fit_signals"],
+      "properties": {
+        "outcome": { "type": "string" },
+        "for_whom": { "type": "string" },
+        "fit_signals": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "not_fit_signals": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "offer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "price", "pilot", "approved_discounts_pct", "approved_by", "approved_on_day"],
+      "properties": {
+        "unit": { "type": "string" },
+        "price": {
+          "type": "object", "additionalProperties": false, "required": ["amount", "currency"],
+          "properties": { "amount": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "enum": ["USD"] } }
+        },
+        "pilot": {
+          "type": "object", "additionalProperties": false, "required": ["description", "units", "amount"],
+          "properties": { "description": { "type": "string" }, "units": { "type": "integer", "minimum": 1 }, "amount": { "type": "number", "minimum": 0 } }
+        },
+        "approved_discounts_pct": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 100 } },
+        "approved_by": { "type": "string" },
+        "approved_on_day": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "claim", "file", "repo", "commit", "measured_on"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^E[0-9]+$" },
+          "claim": { "type": "string" },
+          "file": { "type": "string" },
+          "repo": { "type": "string" },
+          "commit": { "type": "string" },
+          "measured_on": { "type": "string" }
+        }
+      }
+    },
+    "limits": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "forbidden_promises": { "type": "array", "items": { "type": "string" }, "description": "Words or phrases a message about this product may never contain (lower case)." },
+    "delivery_channel": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "tools"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["factory_contract_v1", "owner_manual"] },
+        "tools": { "type": "array", "items": { "type": "string" } },
+        "endpoint": { "type": "string" }
+      }
+    },
+    "capacity": {
+      "type": "object", "additionalProperties": false, "required": ["pilots_at_once", "lead_time_days"],
+      "properties": { "pilots_at_once": { "type": "integer", "minimum": 1 }, "lead_time_days": { "type": "integer", "minimum": 0 } }
+    },
+    "objections": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["topic", "keywords", "answer", "evidence_ids"],
+        "properties": {
+          "topic": { "type": "string" },
+          "keywords": { "type": "array", "items": { "type": "string" } },
+          "answer": { "type": "string" },
+          "evidence_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "lineage": { "type": "array", "items": { "type": "object", "required": ["version", "at", "by", "why"] } }
+  }
+}

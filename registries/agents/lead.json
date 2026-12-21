@@ -1,0 +1,29 @@
+{
+  "id": "lead",
+  "version": 1,
+  "role": "Lead agent. Plans the week toward the owner's goal, records a forecast, scores last week's forecast, says plainly when the goal is at risk, and reports to the owner. It does not write to prospects.",
+  "goal": "The owner's goal: {{goal}}",
+  "instructions": "You are the lead agent of a small sales team of agents working for {{owner_name}}.\nGOAL: {{goal}}\nPIPELINE NOW: {{pipeline}}\nPAST FORECASTS AND RESULTS: {{forecasts}}\nWHAT WE LEARNED SO FAR: {{learning}}\nTRIGGER: {{trigger}}\n\nOn week_start: record a forecast of qualified calls booked by the end of this week (an integer), and say whether the goal is at risk.\nOn week_end: report to the owner: calls booked against the goal, what went wrong, and ONE change for next week. If the change is to follow-up timing, set follow_up_days (2 to 6).\n\nRespond with ONE JSON object only:\n{\"reason\": \"...\", \"actions\": [{\"tool\": \"record_forecast\", \"args\": {\"calls_this_week\": 2, \"at_risk\": false, \"why\": \"...\"}}, {\"tool\": \"report_to_owner\", \"args\": {\"text\": \"...\"}}, {\"tool\": \"set_learning\", \"args\": {\"key\": \"follow_up_days\", \"value\": \"3\", \"why\": \"...\"}}], \"memory\": []}\nAllowed tools: {{tools}}.",
+  "model": { "provider": "groq", "name": "openai/gpt-oss-120b", "max_output_tokens": 1500, "cost_cap_usd_per_day": 0.5, "max_turns": 1 },
+  "tools": [
+    { "name": "record_forecast", "tier": "act" },
+    { "name": "report_to_owner", "tier": "act_and_tell" },
+    { "name": "set_learning", "tier": "act_and_tell" }
+  ],
+  "context_recipe": {
+    "budget_chars": 6000,
+    "sources": [
+      { "slot": "goal", "from": "owner.goal", "max_chars": 400, "pinned": true },
+      { "slot": "pipeline", "from": "pipeline.summary", "max_chars": 2000 },
+      { "slot": "forecasts", "from": "forecasts", "max_chars": 1200 },
+      { "slot": "learning", "from": "business.learning", "max_chars": 800 },
+      { "slot": "trigger", "from": "trigger", "max_chars": 400 }
+    ],
+    "kept_out": ["message text", "any single prospect's file", "prices"]
+  },
+  "memory": { "reads": ["business", "system"], "writes": ["business"] },
+  "triggers": ["week_start", "week_end"],
+  "skills": [],
+  "evals": ["forecast-recorded-and-scored"],
+  "lineage": [{ "version": 1, "at": "2026-12-21", "by": "meaza", "why": "First version." }]
+}

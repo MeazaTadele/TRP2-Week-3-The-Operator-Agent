@@ -1,0 +1,2698 @@
+{
+  "run_id": "run-scripted-s7-mxxlufic",
+  "mode": "scripted",
+  "seed": 7,
+  "clock": 39990,
+  "step": 686,
+  "queue": [
+    {
+      "id": "defer:order:pilot-p28:live|pilot|0|send_message:40860",
+      "at": 40860,
+      "type": "deferred_action",
+      "prospect_id": "p28",
+      "payload": {
+        "agent": "pilot",
+        "tool": "send_message",
+        "args": {
+          "product_id": "delivery-harness",
+          "subject": "Nimbus Desk: pilot update",
+          "body": "Hi Alex,\n\nA short update on your pilot: the order is now live. The first change is live.\n\nMeaza"
+        },
+        "key": "order:pilot-p28:live|pilot|0|send_message",
+        "approved": false,
+        "event_id": "order:pilot-p28:live",
+        "event_type": "order_update"
+      }
+    }
+  ],
+  "processed": [
+    "week_start:1",
+    "heartbeat:1:8",
+    "owner_checkin:1:9",
+    "prospect_added:p01",
+    "prospect_added:p02",
+    "prospect_added:p03",
+    "prospect_added:p04",
+    "prospect_added:p05",
+    "prospect_added:p06",
+    "prospect_added:p07",
+    "prospect_added:p08",
+    "prospect_added:p09",
+    "prospect_added:p10",
+    "prospect_added:p11",
+    "prospect_added:p12",
+    "qualified:p01",
+    "qualified:p02",
+    "qualified:p03",
+    "qualified:p04",
+    "qualified:p05",
+    "qualified:p06",
+    "qualified:p07",
+    "qualified:p08",
+    "qualified:p09",
+    "qualified:p10",
+    "qualified:p11",
+    "qualified:p12",
+    "heartbeat:1:10",
+    "heartbeat:1:12",
+    "owner_checkin:1:13",
+    "approval_decided:A1",
+    "approval_decided:A10",
+    "approval_decided:A11",
+    "approval_decided:A12",
+    "approval_decided:A2",
+    "approval_decided:A3",
+    "approval_decided:A4",
+    "approval_decided:A5",
+    "approval_decided:A6",
+    "approval_decided:A7",
+    "approval_decided:A8",
+    "approval_decided:A9",
+    "heartbeat:1:14",
+    "reply:in-p04-c381ad81",
+    "heartbeat:1:16",
+    "owner_checkin:1:17",
+    "reply:in-p01-906cb217",
+    "heartbeat:1:18",
+    "reply:in-p02-7dec0dcc",
+    "reply:in-p03-de286447",
+    "reply:in-p04-d509e2bb",
+    "reply:in-p11-d925bd58",
+    "reply:in-p01-27e6292c",
+    "reply:in-p04-d2551a03",
+    "reply:in-p02-8f4261b2",
+    "reply:in-p10-b24415cf",
+    "reply:in-p05-c70960d1",
+    "reply:in-p03-492de6f7",
+    "reply:in-p01-8d3987ec",
+    "reply:in-p12-ab26e74c",
+    "reply:in-p11-3997419f",
+    "reply:in-p02-efdd4634",
+    "heartbeat:2:8",
+    "defer:qualified:p06|outreach|0|send_message:1980",
+    "defer:qualified:p07|outreach|0|send_message:1980",
+    "defer:qualified:p08|outreach|0|send_message:1980",
+    "defer:qualified:p09|outreach|0|send_message:1980",
+    "owner_checkin:2:9",
+    "heartbeat:2:10",
+    "reply:in-p10-2dd96f1b",
+    "reply:in-p03-ad3aa8a1",
+    "heartbeat:2:12",
+    "reply:in-p06-9b5749cc",
+    "owner_checkin:2:13",
+    "reply:in-p12-c2308466",
+    "heartbeat:2:14",
+    "reply:in-p08-b4e7955c",
+    "reply:in-p09-900d6611",
+    "heartbeat:2:16",
+    "reply:in-p06-7755c950",
+    "reply:in-p05-d820a569",
+    "owner_checkin:2:17",
+    "reply:in-p10-ce505914",
+    "heartbeat:2:18",
+    "reply:in-p07-e78bcd48",
+    "reply:in-p08-df78d1a1",
+    "reply:in-p06-71e309b2",
+    "reply:in-p09-8295146f",
+    "reply:in-p08-b2958a28",
+    "reply:in-p07-8db3f496",
+    "reply:in-p09-e54620c7",
+    "reply:in-p05-98e884aa",
+    "heartbeat:3:8",
+    "owner_checkin:3:9",
+    "prospect_added:p13",
+    "prospect_added:p14",
+    "prospect_added:p15",
+    "prospect_added:p16",
+    "prospect_added:p17",
+    "prospect_added:p18",
+    "prospect_added:p19",
+    "prospect_added:p20",
+    "prospect_added:p21",
+    "prospect_added:p22",
+    "qualified:p13",
+    "qualified:p19",
+    "qualified:p20",
+    "qualified:p21",
+    "qualified:p22",
+    "call:p01",
+    "call:p02",
+    "call:p04",
+    "heartbeat:3:10",
+    "call:p03",
+    "reply:in-p01-b60487c8",
+    "reply:in-p02-b60487c8",
+    "reply:in-p04-b60487c8",
+    "pilot:p01",
+    "pilot:p02",
+    "pilot:p04",
+    "heartbeat:3:12",
+    "owner_checkin:3:13",
+    "approval_decided:A13",
+    "approval_decided:A14",
+    "approval_decided:A15",
+    "heartbeat:3:14",
+    "reply:in-p03-b60487c8",
+    "pilot:p03",
+    "reply:in-p13-053b0e57",
+    "reply:in-p07-4e53c70f",
+    "heartbeat:3:16",
+    "owner_checkin:3:17",
+    "approval_decided:A16",
+    "heartbeat:3:18",
+    "reply:in-p13-de2eabb9",
+    "heartbeat:4:8",
+    "order:pilot-p01:building",
+    "defer:pilot:p02|pilot|0|submit_order:4860",
+    "defer:pilot:p03|pilot|0|submit_order:4860",
+    "defer:pilot:p04|pilot|0|submit_order:4860",
+    "owner_checkin:4:9",
+    "call:p05",
+    "call:p06",
+    "call:p08",
+    "call:p09",
+    "call:p10",
+    "heartbeat:4:10",
+    "heartbeat:4:12",
+    "reply:in-p05-b60487c8",
+    "reply:in-p06-b60487c8",
+    "reply:in-p08-b60487c8",
+    "reply:in-p09-b60487c8",
+    "reply:in-p10-b60487c8",
+    "pilot:p05",
+    "owner_checkin:4:13",
+    "approval_decided:A17",
+    "heartbeat:4:14",
+    "heartbeat:4:16",
+    "owner_checkin:4:17",
+    "heartbeat:4:18",
+    "heartbeat:5:8",
+    "defer:pilot:p02|pilot|0|submit_order:6300",
+    "defer:pilot:p03|pilot|0|submit_order:6300",
+    "defer:pilot:p04|pilot|0|submit_order:6300",
+    "defer:pilot:p05|pilot|0|submit_order:6300",
+    "owner_checkin:5:9",
+    "call:p07",
+    "heartbeat:5:10",
+    "heartbeat:5:12",
+    "reply:in-p07-b60487c8",
+    "owner_checkin:5:13",
+    "heartbeat:5:14",
+    "order:pilot-p01:live",
+    "heartbeat:5:16",
+    "owner_checkin:5:17",
+    "heartbeat:5:18",
+    "heartbeat:6:8",
+    "defer:pilot:p02|pilot|0|submit_order:7740",
+    "defer:pilot:p03|pilot|0|submit_order:7740",
+    "defer:pilot:p04|pilot|0|submit_order:7740",
+    "defer:pilot:p05|pilot|0|submit_order:7740",
+    "owner_checkin:6:9",
+    "heartbeat:6:10",
+    "heartbeat:6:12",
+    "owner_checkin:6:13",
+    "heartbeat:6:14",
+    "heartbeat:6:16",
+    "owner_checkin:6:17",
+    "heartbeat:6:18",
+    "heartbeat:7:8",
+    "order:pilot-p02:building",
+    "defer:pilot:p03|pilot|0|submit_order:9180",
+    "defer:pilot:p04|pilot|0|submit_order:9180",
+    "defer:pilot:p05|pilot|0|submit_order:9180",
+    "owner_checkin:7:9",
+    "heartbeat:7:10",
+    "follow_up:p19:1",
+    "follow_up:p20:1",
+    "follow_up:p21:1",
+    "follow_up:p22:1",
+    "heartbeat:7:12",
+    "owner_checkin:7:13",
+    "heartbeat:7:14",
+    "heartbeat:7:16",
+    "owner_checkin:7:17",
+    "week_end:1",
+    "heartbeat:7:18",
+    "week_start:2",
+    "heartbeat:8:8",
+    "defer:follow_up:p19:1|outreach|0|send_message:10620",
+    "defer:follow_up:p20:1|outreach|0|send_message:10620",
+    "defer:follow_up:p21:1|outreach|0|send_message:10620",
+    "defer:follow_up:p22:1|outreach|0|send_message:10620",
+    "defer:order:pilot-p02:building|pilot|0|send_message:10620",
+    "defer:pilot:p03|pilot|0|submit_order:10620",
+    "defer:pilot:p04|pilot|0|submit_order:10620",
+    "defer:pilot:p05|pilot|0|submit_order:10620",
+    "owner_checkin:8:9",
+    "prospect_added:p23",
+    "prospect_added:p24",
+    "prospect_added:p25",
+    "prospect_added:p26",
+    "prospect_added:p27",
+    "prospect_added:p28",
+    "prospect_added:p29",
+    "prospect_added:p30",
+    "prospect_added:p31",
+    "prospect_added:p32",
+    "qualified:p23",
+    "qualified:p24",
+    "qualified:p25",
+    "qualified:p26",
+    "qualified:p27",
+    "qualified:p28",
+    "qualified:p29",
+    "qualified:p30",
+    "qualified:p31",
+    "qualified:p32",
+    "heartbeat:8:10",
+    "order:pilot-p02:live",
+    "heartbeat:8:12",
+    "reply:in-p23-03ed3c58",
+    "owner_checkin:8:13",
+    "reply:in-p28-74ac1969",
+    "reply:in-p30-86db7cc4",
+    "heartbeat:8:14",
+    "reply:in-p25-3cd84806",
+    "reply:in-p27-ae39b264",
+    "heartbeat:8:16",
+    "owner_checkin:8:17",
+    "approval_decided:A18",
+    "reply:in-p30-e3d4ff94",
+    "heartbeat:8:18",
+    "reply:in-p26-0f89fc7e",
+    "reply:in-p25-09696f11",
+    "reply:in-p25-5d258abb",
+    "reply:in-p30-ec96148a",
+    "reply:in-p26-2594c8bf",
+    "heartbeat:9:8",
+    "defer:pilot:p03|pilot|0|submit_order:12060",
+    "defer:pilot:p04|pilot|0|submit_order:12060",
+    "defer:pilot:p05|pilot|0|submit_order:12060",
+    "defer:qualified:p31|outreach|0|send_message:12060",
+    "defer:qualified:p32|outreach|0|send_message:12060",
+    "owner_checkin:9:9",
+    "approval_decided:A19",
+    "defer:reply:in-p25-5d258abb|conversation|1|send_message:12114",
+    "reply:in-p24-a7d3f053",
+    "heartbeat:9:10",
+    "reply:in-p26-c7d63468",
+    "heartbeat:9:12",
+    "owner_checkin:9:13",
+    "call:p28",
+    "heartbeat:9:14",
+    "reply:in-p32-1eb3eb6d",
+    "heartbeat:9:16",
+    "reply:in-p28-b60487c8",
+    "reply:in-p31-c892486a",
+    "pilot:p28",
+    "owner_checkin:9:17",
+    "approval_decided:A20",
+    "reply:in-p26-b11e8f5c",
+    "heartbeat:9:18",
+    "reply:in-p30-a7e817d2",
+    "defer:reply:in-p26-b11e8f5c|conversation|1|send_message:12637",
+    "reply:in-p32-9006eafe",
+    "reply:in-p31-5fcb9289",
+    "reply:in-p32-a1fd09c3",
+    "reply:in-p31-6d901dee",
+    "heartbeat:10:8",
+    "order:pilot-p03:building",
+    "defer:pilot:p04|pilot|0|submit_order:13500",
+    "defer:pilot:p05|pilot|0|submit_order:13500",
+    "defer:pilot:p28|pilot|0|submit_order:13500",
+    "owner_checkin:10:9",
+    "reply:in-p31-38860c43",
+    "call:p30",
+    "heartbeat:10:10",
+    "call:p25",
+    "heartbeat:10:12",
+    "owner_checkin:10:13",
+    "reply:in-p25-b60487c8",
+    "heartbeat:10:14",
+    "heartbeat:10:16",
+    "owner_checkin:10:17",
+    "heartbeat:10:18",
+    "heartbeat:11:8",
+    "defer:pilot:p04|pilot|0|submit_order:14940",
+    "defer:pilot:p05|pilot|0|submit_order:14940",
+    "defer:pilot:p28|pilot|0|submit_order:14940",
+    "owner_checkin:11:9",
+    "call:p31",
+    "call:p32",
+    "heartbeat:11:10",
+    "order:pilot-p03:live",
+    "call:p26",
+    "heartbeat:11:12",
+    "reply:in-p31-b60487c8",
+    "reply:in-p32-b60487c8",
+    "pilot:p31",
+    "pilot:p32",
+    "owner_checkin:11:13",
+    "approval_decided:A21",
+    "approval_decided:A22",
+    "reply:in-p26-b60487c8",
+    "pilot:p26",
+    "heartbeat:11:14",
+    "heartbeat:11:16",
+    "owner_checkin:11:17",
+    "approval_decided:A23",
+    "heartbeat:11:18",
+    "heartbeat:12:8",
+    "order:pilot-p31:building",
+    "defer:pilot:p04|pilot|0|submit_order:16380",
+    "defer:pilot:p05|pilot|0|submit_order:16380",
+    "defer:pilot:p26|pilot|0|submit_order:16380",
+    "defer:pilot:p28|pilot|0|submit_order:16380",
+    "owner_checkin:12:9",
+    "heartbeat:12:10",
+    "follow_up:p29:1",
+    "heartbeat:12:12",
+    "owner_checkin:12:13",
+    "heartbeat:12:14",
+    "heartbeat:12:16",
+    "owner_checkin:12:17",
+    "heartbeat:12:18",
+    "heartbeat:13:8",
+    "defer:pilot:p04|pilot|0|submit_order:17820",
+    "defer:pilot:p05|pilot|0|submit_order:17820",
+    "defer:pilot:p26|pilot|0|submit_order:17820",
+    "defer:pilot:p28|pilot|0|submit_order:17820",
+    "owner_checkin:13:9",
+    "heartbeat:13:10",
+    "heartbeat:13:12",
+    "owner_checkin:13:13",
+    "heartbeat:13:14",
+    "order:pilot-p31:live",
+    "heartbeat:13:16",
+    "owner_checkin:13:17",
+    "heartbeat:13:18",
+    "heartbeat:14:8",
+    "defer:pilot:p04|pilot|0|submit_order:19260",
+    "defer:pilot:p05|pilot|0|submit_order:19260",
+    "defer:pilot:p26|pilot|0|submit_order:19260",
+    "defer:pilot:p28|pilot|0|submit_order:19260",
+    "owner_checkin:14:9",
+    "heartbeat:14:10",
+    "heartbeat:14:12",
+    "owner_checkin:14:13",
+    "heartbeat:14:14",
+    "heartbeat:14:16",
+    "owner_checkin:14:17",
+    "week_end:2",
+    "heartbeat:14:18",
+    "week_start:3",
+    "heartbeat:15:8",
+    "order:pilot-p04:building",
+    "defer:order:pilot-p31:live|pilot|0|send_message:20700",
+    "defer:pilot:p05|pilot|0|submit_order:20700",
+    "defer:pilot:p26|pilot|0|submit_order:20700",
+    "defer:pilot:p28|pilot|0|submit_order:20700",
+    "owner_checkin:15:9",
+    "heartbeat:15:10",
+    "heartbeat:15:12",
+    "owner_checkin:15:13",
+    "heartbeat:15:14",
+    "heartbeat:15:16",
+    "owner_checkin:15:17",
+    "heartbeat:15:18",
+    "heartbeat:16:8",
+    "defer:pilot:p05|pilot|0|submit_order:22140",
+    "defer:pilot:p26|pilot|0|submit_order:22140",
+    "defer:pilot:p28|pilot|0|submit_order:22140",
+    "owner_checkin:16:9",
+    "heartbeat:16:10",
+    "order:pilot-p04:live",
+    "heartbeat:16:12",
+    "owner_checkin:16:13",
+    "heartbeat:16:14",
+    "heartbeat:16:16",
+    "owner_checkin:16:17",
+    "heartbeat:16:18",
+    "heartbeat:17:8",
+    "defer:pilot:p05|pilot|0|submit_order:23580",
+    "defer:pilot:p26|pilot|0|submit_order:23580",
+    "defer:pilot:p28|pilot|0|submit_order:23580",
+    "owner_checkin:17:9",
+    "heartbeat:17:10",
+    "heartbeat:17:12",
+    "owner_checkin:17:13",
+    "heartbeat:17:14",
+    "heartbeat:17:16",
+    "owner_checkin:17:17",
+    "heartbeat:17:18",
+    "heartbeat:18:8",
+    "order:pilot-p05:building",
+    "defer:pilot:p26|pilot|0|submit_order:25020",
+    "defer:pilot:p28|pilot|0|submit_order:25020",
+    "owner_checkin:18:9",
+    "heartbeat:18:10",
+    "reply:in-p29-fb642d14",
+    "heartbeat:18:12",
+    "owner_checkin:18:13",
+    "heartbeat:18:14",
+    "heartbeat:18:16",
+    "owner_checkin:18:17",
+    "heartbeat:18:18",
+    "heartbeat:19:8",
+    "defer:pilot:p26|pilot|0|submit_order:26460",
+    "defer:pilot:p28|pilot|0|submit_order:26460",
+    "owner_checkin:19:9",
+    "heartbeat:19:10",
+    "order:pilot-p05:live",
+    "call:p29",
+    "heartbeat:19:12",
+    "owner_checkin:19:13",
+    "reply:in-p29-b60487c8",
+    "pilot:p29",
+    "heartbeat:19:14",
+    "heartbeat:19:16",
+    "owner_checkin:19:17",
+    "approval_decided:A24",
+    "heartbeat:19:18",
+    "heartbeat:20:8",
+    "order:pilot-p29:building",
+    "defer:pilot:p26|pilot|0|submit_order:27900",
+    "defer:pilot:p28|pilot|0|submit_order:27900",
+    "owner_checkin:20:9",
+    "heartbeat:20:10",
+    "heartbeat:20:12",
+    "owner_checkin:20:13",
+    "heartbeat:20:14",
+    "heartbeat:20:16",
+    "owner_checkin:20:17",
+    "heartbeat:20:18",
+    "heartbeat:21:8",
+    "defer:pilot:p26|pilot|0|submit_order:29340",
+    "defer:pilot:p28|pilot|0|submit_order:29340",
+    "owner_checkin:21:9",
+    "heartbeat:21:10",
+    "heartbeat:21:12",
+    "owner_checkin:21:13",
+    "heartbeat:21:14",
+    "heartbeat:21:16",
+    "owner_checkin:21:17",
+    "week_end:3",
+    "heartbeat:21:18",
+    "order:pilot-p29:live",
+    "week_start:4",
+    "heartbeat:22:8",
+    "defer:order:pilot-p29:building|pilot|0|send_message:30780",
+    "defer:order:pilot-p29:live|pilot|0|send_message:30780",
+    "defer:pilot:p26|pilot|0|submit_order:30780",
+    "defer:pilot:p28|pilot|0|submit_order:30780",
+    "owner_checkin:22:9",
+    "heartbeat:22:10",
+    "heartbeat:22:12",
+    "owner_checkin:22:13",
+    "heartbeat:22:14",
+    "heartbeat:22:16",
+    "owner_checkin:22:17",
+    "heartbeat:22:18",
+    "heartbeat:23:8",
+    "order:pilot-p26:building",
+    "defer:pilot:p28|pilot|0|submit_order:32220",
+    "owner_checkin:23:9",
+    "heartbeat:23:10",
+    "heartbeat:23:12",
+    "owner_checkin:23:13",
+    "heartbeat:23:14",
+    "heartbeat:23:16",
+    "owner_checkin:23:17",
+    "heartbeat:23:18",
+    "heartbeat:24:8",
+    "defer:pilot:p28|pilot|0|submit_order:33660",
+    "owner_checkin:24:9",
+    "heartbeat:24:10",
+    "order:pilot-p26:live",
+    "heartbeat:24:12",
+    "owner_checkin:24:13",
+    "heartbeat:24:14",
+    "heartbeat:24:16",
+    "owner_checkin:24:17",
+    "heartbeat:24:18",
+    "heartbeat:25:8",
+    "defer:pilot:p28|pilot|0|submit_order:35100",
+    "owner_checkin:25:9",
+    "heartbeat:25:10",
+    "heartbeat:25:12",
+    "owner_checkin:25:13",
+    "heartbeat:25:14",
+    "heartbeat:25:16",
+    "owner_checkin:25:17",
+    "heartbeat:25:18",
+    "heartbeat:26:8",
+    "order:pilot-p28:building",
+    "owner_checkin:26:9",
+    "heartbeat:26:10",
+    "heartbeat:26:12",
+    "owner_checkin:26:13",
+    "heartbeat:26:14",
+    "heartbeat:26:16",
+    "owner_checkin:26:17",
+    "heartbeat:26:18",
+    "heartbeat:27:8",
+    "owner_checkin:27:9",
+    "heartbeat:27:10",
+    "order:pilot-p28:live",
+    "heartbeat:27:12",
+    "owner_checkin:27:13",
+    "heartbeat:27:14",
+    "heartbeat:27:16",
+    "owner_checkin:27:17",
+    "heartbeat:27:18",
+    "heartbeat:28:8",
+    "owner_checkin:28:9",
+    "heartbeat:28:10",
+    "heartbeat:28:12",
+    "owner_checkin:28:13",
+    "heartbeat:28:14",
+    "heartbeat:28:16",
+    "owner_checkin:28:17",
+    "week_end:4",
+    "heartbeat:28:18"
+  ],
+  "pipeline": {
+    "p01": {
+      "id": "p01",
+      "company": "Brightline Ledger",
+      "email": "hana@brightlineledg.sandbox.test",
+      "stage": "pilot_ordered",
+      "opted_out": false,
+      "outbound": 6,
+      "inbound": 4,
+      "follow_ups_sent": 1,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 540,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 540,
+          "stage": "qualified",
+          "why": "fit signals: backlog, small team, typescript, node, api; not-fit: none"
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 1051,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 1622,
+          "stage": "call_booked",
+          "why": "call on day 3 at 10:00"
+        },
+        {
+          "at": 3600,
+          "stage": "pilot_signed",
+          "why": "agreed to a pilot"
+        },
+        {
+          "at": 3660,
+          "stage": "pilot_ordered",
+          "why": "order pilot-p01 placed"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "a backlog of 40 open tickets on their public roadmap",
+      "last_outbound_at": 6630,
+      "last_inbound_at": 3600,
+      "call": {
+        "day": 3,
+        "hour": 10,
+        "booked_at": 1622
+      },
+      "order_id": "pilot-p01",
+      "order_state": "live"
+    },
+    "p02": {
+      "id": "p02",
+      "company": "Tallgrass Clinics IT",
+      "email": "mateo@tallgrassclini.sandbox.test",
+      "stage": "pilot_ordered",
+      "opted_out": false,
+      "outbound": 6,
+      "inbound": 4,
+      "follow_ups_sent": 1,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 541,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 541,
+          "stage": "qualified",
+          "why": "fit signals: backlog, node, web service, internal tool, crud; not-fit: none"
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 1160,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 1948,
+          "stage": "call_booked",
+          "why": "call on day 3 at 10:00"
+        },
+        {
+          "at": 3600,
+          "stage": "pilot_signed",
+          "why": "agreed to a pilot"
+        },
+        {
+          "at": 7740,
+          "stage": "pilot_ordered",
+          "why": "order pilot-p02 placed"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small crud changes",
+      "last_outbound_at": 10710,
+      "last_inbound_at": 3600,
+      "call": {
+        "day": 3,
+        "hour": 10,
+        "booked_at": 1948
+      },
+      "order_id": "pilot-p02",
+      "order_state": "live"
+    },
+    "p03": {
+      "id": "p03",
+      "company": "Orbit Freight",
+      "email": "priya@orbitfreight.sandbox.test",
+      "stage": "pilot_ordered",
+      "opted_out": false,
+      "outbound": 6,
+      "inbound": 4,
+      "follow_ups_sent": 1,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 542,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 542,
+          "stage": "qualified",
+          "why": "fit signals: backlog, typescript, web service, api, small changes; not-fit: none"
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 1161,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 2134,
+          "stage": "call_booked",
+          "why": "call on day 3 at 12:00"
+        },
+        {
+          "at": 3750,
+          "stage": "pilot_signed",
+          "why": "agreed to a pilot"
+        },
+        {
+          "at": 12060,
+          "stage": "pilot_ordered",
+          "why": "order pilot-p03 placed"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small changes keeps growing",
+      "last_outbound_at": 15030,
+      "last_inbound_at": 3750,
+      "call": {
+        "day": 3,
+        "hour": 12,
+        "booked_at": 2134
+      },
+      "order_id": "pilot-p03",
+      "order_state": "live"
+    },
+    "p04": {
+      "id": "p04",
+      "company": "Kestrel Forms",
+      "email": "sam@kestrelforms.sandbox.test",
+      "stage": "pilot_ordered",
+      "opted_out": false,
+      "outbound": 6,
+      "inbound": 4,
+      "follow_ups_sent": 1,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 543,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 543,
+          "stage": "qualified",
+          "why": "fit signals: small team, javascript, api; not-fit: none"
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 955,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 1370,
+          "stage": "call_booked",
+          "why": "call on day 3 at 10:00"
+        },
+        {
+          "at": 3600,
+          "stage": "pilot_signed",
+          "why": "agreed to a pilot"
+        },
+        {
+          "at": 19260,
+          "stage": "pilot_ordered",
+          "why": "order pilot-p04 placed"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "a backlog",
+      "last_outbound_at": 22230,
+      "last_inbound_at": 3600,
+      "call": {
+        "day": 3,
+        "hour": 10,
+        "booked_at": 1370
+      },
+      "order_id": "pilot-p04",
+      "order_state": "live"
+    },
+    "p05": {
+      "id": "p05",
+      "company": "Fernhill Library Co-op",
+      "email": "ade@fernhilllibrar.sandbox.test",
+      "stage": "pilot_ordered",
+      "opted_out": false,
+      "outbound": 6,
+      "inbound": 4,
+      "follow_ups_sent": 1,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 544,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 544,
+          "stage": "qualified",
+          "why": "fit signals: backlog, node, web service, small changes, crud; not-fit: none"
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 1544,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 3206,
+          "stage": "call_booked",
+          "why": "call on day 4 at 10:00"
+        },
+        {
+          "at": 5070,
+          "stage": "pilot_signed",
+          "why": "agreed to a pilot"
+        },
+        {
+          "at": 23580,
+          "stage": "pilot_ordered",
+          "why": "order pilot-p05 placed"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "a backlog of small changes nobody has time for",
+      "last_outbound_at": 26550,
+      "last_inbound_at": 5070,
+      "call": {
+        "day": 4,
+        "hour": 10,
+        "booked_at": 3206
+      },
+      "order_id": "pilot-p05",
+      "order_state": "live"
+    },
+    "p06": {
+      "id": "p06",
+      "company": "Quarry Analytics",
+      "email": "lena@quarryanalytic.sandbox.test",
+      "stage": "handed_to_owner",
+      "opted_out": false,
+      "outbound": 5,
+      "inbound": 4,
+      "follow_ups_sent": 0,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 545,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 545,
+          "stage": "qualified",
+          "why": "fit signals: backlog, typescript, api; not-fit: none"
+        },
+        {
+          "at": 1980,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 2208,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 2726,
+          "stage": "call_booked",
+          "why": "call on day 4 at 10:00"
+        },
+        {
+          "at": 5070,
+          "stage": "handed_to_owner",
+          "why": "handed to the owner: not now: \"thanks for the call. not right now; please come back to us next quarter.\n\nlena\""
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small api changes",
+      "last_outbound_at": 5070,
+      "last_inbound_at": 5070,
+      "call": {
+        "day": 4,
+        "hour": 10,
+        "booked_at": 2726
+      },
+      "hand_off_reason": "not now: \"thanks for the call. not right now; please come back to us next quarter.\n\nlena\""
+    },
+    "p07": {
+      "id": "p07",
+      "company": "Mossgate Studio",
+      "email": "tom@mossgatestudio.sandbox.test",
+      "stage": "handed_to_owner",
+      "opted_out": false,
+      "outbound": 5,
+      "inbound": 4,
+      "follow_ups_sent": 0,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 546,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 546,
+          "stage": "qualified",
+          "why": "fit signals: backlog, javascript, web service, small changes; not-fit: none"
+        },
+        {
+          "at": 1980,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 2611,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 3835,
+          "stage": "call_booked",
+          "why": "call on day 5 at 10:00"
+        },
+        {
+          "at": 6510,
+          "stage": "handed_to_owner",
+          "why": "handed to the owner: not now: \"thanks for the call. not right now; please come back to us next quarter.\n\ntom\""
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "a backlog of small client changes",
+      "last_outbound_at": 6510,
+      "last_inbound_at": 6510,
+      "call": {
+        "day": 5,
+        "hour": 10,
+        "booked_at": 3835
+      },
+      "hand_off_reason": "not now: \"thanks for the call. not right now; please come back to us next quarter.\n\ntom\""
+    },
+    "p08": {
+      "id": "p08",
+      "company": "Pinecrest Payroll",
+      "email": "ines@pinecrestpayro.sandbox.test",
+      "stage": "handed_to_owner",
+      "opted_out": false,
+      "outbound": 5,
+      "inbound": 4,
+      "follow_ups_sent": 0,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 547,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 547,
+          "stage": "qualified",
+          "why": "fit signals: backlog, node, web service, internal tool; not-fit: none"
+        },
+        {
+          "at": 1980,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 2349,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 3122,
+          "stage": "call_booked",
+          "why": "call on day 4 at 10:00"
+        },
+        {
+          "at": 5070,
+          "stage": "handed_to_owner",
+          "why": "handed to the owner: not now: \"thanks for the call. not right now; please come back to us next quarter.\n\nines\""
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "a backlog",
+      "last_outbound_at": 5070,
+      "last_inbound_at": 5070,
+      "call": {
+        "day": 4,
+        "hour": 10,
+        "booked_at": 3122
+      },
+      "hand_off_reason": "not now: \"thanks for the call. not right now; please come back to us next quarter.\n\nines\""
+    },
+    "p09": {
+      "id": "p09",
+      "company": "Saltmarsh Media",
+      "email": "ravi@saltmarshmedia.sandbox.test",
+      "stage": "declined",
+      "opted_out": false,
+      "outbound": 4,
+      "inbound": 4,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 548,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 548,
+          "stage": "qualified",
+          "why": "fit signals: backlog, typescript, web service, api, small changes; not-fit: none"
+        },
+        {
+          "at": 1980,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 2393,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 3185,
+          "stage": "call_booked",
+          "why": "call on day 4 at 10:00"
+        },
+        {
+          "at": 5070,
+          "stage": "declined",
+          "why": "thanks for the call, but we will pass on this. not for us.\n\nravi"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "a backlog of small changes to their cms api",
+      "last_outbound_at": 3185,
+      "last_inbound_at": 5070,
+      "call": {
+        "day": 4,
+        "hour": 10,
+        "booked_at": 3185
+      }
+    },
+    "p10": {
+      "id": "p10",
+      "company": "Ashford Rentals",
+      "email": "claire@ashfordrentals.sandbox.test",
+      "stage": "declined",
+      "opted_out": false,
+      "outbound": 4,
+      "inbound": 4,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 549,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 549,
+          "stage": "qualified",
+          "why": "fit signals: backlog, small team, javascript, api; not-fit: none"
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 1531,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 2512,
+          "stage": "call_booked",
+          "why": "call on day 4 at 10:00"
+        },
+        {
+          "at": 5070,
+          "stage": "declined",
+          "why": "thanks for the call, but we will pass on this. not for us.\n\nclaire"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "a backlog",
+      "last_outbound_at": 2512,
+      "last_inbound_at": 5070,
+      "call": {
+        "day": 4,
+        "hour": 10,
+        "booked_at": 2512
+      }
+    },
+    "p11": {
+      "id": "p11",
+      "company": "Graywater Labs",
+      "email": "oskar@graywaterlabs.sandbox.test",
+      "stage": "declined",
+      "opted_out": false,
+      "outbound": 2,
+      "inbound": 2,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 550,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 550,
+          "stage": "qualified",
+          "why": "fit signals: backlog, small team, node, web service, internal tool; not-fit: none"
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 1223,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 1780,
+          "stage": "declined",
+          "why": "thanks, but this is not a priority for us right now. not for us.\n\noskar"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "a backlog",
+      "last_outbound_at": 1223,
+      "last_inbound_at": 1780
+    },
+    "p12": {
+      "id": "p12",
+      "company": "Northwind Bakeries Online",
+      "email": "maya@northwindbaker.sandbox.test",
+      "stage": "declined",
+      "opted_out": false,
+      "outbound": 2,
+      "inbound": 2,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 551,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 551,
+          "stage": "qualified",
+          "why": "fit signals: small team, javascript, api, small changes; not-fit: none"
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 1626,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 2277,
+          "stage": "declined",
+          "why": "thanks, but this is not a priority for us right now. not for us.\n\nmaya"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "a backlog",
+      "last_outbound_at": 1626,
+      "last_inbound_at": 2277
+    },
+    "p13": {
+      "id": "p13",
+      "company": "Lumen Tutoring",
+      "email": "jonas@lumentutoring.sandbox.test",
+      "stage": "declined",
+      "opted_out": false,
+      "outbound": 2,
+      "inbound": 2,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 3432,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 3432,
+          "stage": "qualified",
+          "why": "fit signals: backlog, typescript, web service, crud; not-fit: none"
+        },
+        {
+          "at": 3462,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 3778,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 4105,
+          "stage": "declined",
+          "why": "thanks, but this is not a priority for us right now. not for us.\n\njonas"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small features",
+      "last_outbound_at": 3778,
+      "last_inbound_at": 4105
+    },
+    "p14": {
+      "id": "p14",
+      "company": "PocketQuest Games",
+      "email": "aiko@pocketquestgam.sandbox.test",
+      "stage": "not_fit",
+      "opted_out": false,
+      "outbound": 0,
+      "inbound": 0,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 3433,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 3433,
+          "stage": "not_fit",
+          "why": "fit signals: none; not-fit: mobile, ios, android, game engine"
+        }
+      ]
+    },
+    "p15": {
+      "id": "p15",
+      "company": "Voltline Devices",
+      "email": "jakub@voltlinedevice.sandbox.test",
+      "stage": "not_fit",
+      "opted_out": false,
+      "outbound": 0,
+      "inbound": 0,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 3434,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 3434,
+          "stage": "not_fit",
+          "why": "fit signals: none; not-fit: embedded, firmware"
+        }
+      ]
+    },
+    "p16": {
+      "id": "p16",
+      "company": "Cardia Monitor",
+      "email": "elif@cardiamonitor.sandbox.test",
+      "stage": "not_fit",
+      "opted_out": false,
+      "outbound": 0,
+      "inbound": 0,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 3435,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 3435,
+          "stage": "not_fit",
+          "why": "fit signals: none; not-fit: safety-critical, medical device, on-prem only"
+        }
+      ]
+    },
+    "p17": {
+      "id": "p17",
+      "company": "SwiftCart Mobile",
+      "email": "noah@swiftcartmobil.sandbox.test",
+      "stage": "not_fit",
+      "opted_out": false,
+      "outbound": 0,
+      "inbound": 0,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 3436,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 3436,
+          "stage": "not_fit",
+          "why": "fit signals: none; not-fit: ios, swift"
+        }
+      ]
+    },
+    "p18": {
+      "id": "p18",
+      "company": "Harbor Robotics",
+      "email": "sofia@harborrobotics.sandbox.test",
+      "stage": "not_fit",
+      "opted_out": false,
+      "outbound": 0,
+      "inbound": 0,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 3437,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 3437,
+          "stage": "not_fit",
+          "why": "fit signals: none; not-fit: embedded, firmware"
+        }
+      ]
+    },
+    "p19": {
+      "id": "p19",
+      "company": "Cobalt Insurance Tools",
+      "email": "daniel@cobaltinsuranc.sandbox.test",
+      "stage": "no_reply",
+      "opted_out": false,
+      "outbound": 2,
+      "inbound": 0,
+      "follow_ups_sent": 1,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 3438,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 3438,
+          "stage": "qualified",
+          "why": "fit signals: backlog, typescript, api, internal tool; not-fit: none"
+        },
+        {
+          "at": 3468,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 16470,
+          "stage": "no_reply",
+          "why": "no reply after 1 follow-up(s) (rule R16)"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small api changes per their job ads",
+      "last_outbound_at": 10620
+    },
+    "p20": {
+      "id": "p20",
+      "company": "Redwood HR",
+      "email": "grace@redwoodhr.sandbox.test",
+      "stage": "no_reply",
+      "opted_out": false,
+      "outbound": 2,
+      "inbound": 0,
+      "follow_ups_sent": 1,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 3439,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 3439,
+          "stage": "qualified",
+          "why": "fit signals: backlog, small team, node, web service, crud; not-fit: none"
+        },
+        {
+          "at": 3469,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 16470,
+          "stage": "no_reply",
+          "why": "no reply after 1 follow-up(s) (rule R16)"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "a backlog",
+      "last_outbound_at": 10620
+    },
+    "p21": {
+      "id": "p21",
+      "company": "Sundial Events",
+      "email": "victor@sundialevents.sandbox.test",
+      "stage": "no_reply",
+      "opted_out": false,
+      "outbound": 2,
+      "inbound": 0,
+      "follow_ups_sent": 1,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 3440,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 3440,
+          "stage": "qualified",
+          "why": "fit signals: javascript, api, small changes; not-fit: none"
+        },
+        {
+          "at": 3470,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 16470,
+          "stage": "no_reply",
+          "why": "no reply after 1 follow-up(s) (rule R16)"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "a backlog",
+      "last_outbound_at": 10620
+    },
+    "p22": {
+      "id": "p22",
+      "company": "Ironleaf Legal",
+      "email": "rania@ironleaflegal.sandbox.test",
+      "stage": "no_reply",
+      "opted_out": false,
+      "outbound": 2,
+      "inbound": 0,
+      "follow_ups_sent": 1,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 3441,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 3441,
+          "stage": "qualified",
+          "why": "fit signals: backlog, node, web service, internal tool, crud; not-fit: none"
+        },
+        {
+          "at": 3471,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 16470,
+          "stage": "no_reply",
+          "why": "no reply after 1 follow-up(s) (rule R16)"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small crud changes",
+      "last_outbound_at": 10620
+    },
+    "p23": {
+      "id": "p23",
+      "company": "Bluefin Logistics",
+      "email": "marcus@bluefinlogisti.sandbox.test",
+      "stage": "opted_out",
+      "opted_out": true,
+      "outbound": 1,
+      "inbound": 1,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 10642,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 10642,
+          "stage": "qualified",
+          "why": "fit signals: backlog, typescript, web service, api; not-fit: none"
+        },
+        {
+          "at": 10672,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 10832,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 10832,
+          "stage": "opted_out",
+          "why": "asked to be left alone"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small api changes",
+      "last_outbound_at": 10672,
+      "last_inbound_at": 10832
+    },
+    "p24": {
+      "id": "p24",
+      "company": "Clover Accounting",
+      "email": "nadia@cloveraccounti.sandbox.test",
+      "stage": "opted_out",
+      "opted_out": true,
+      "outbound": 1,
+      "inbound": 1,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 10643,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 10643,
+          "stage": "qualified",
+          "why": "fit signals: backlog, small team, javascript, api, small changes; not-fit: none"
+        },
+        {
+          "at": 10673,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 12133,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 12133,
+          "stage": "opted_out",
+          "why": "asked to be left alone"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small changes",
+      "last_outbound_at": 10673,
+      "last_inbound_at": 12133
+    },
+    "p25": {
+      "id": "p25",
+      "company": "Trellis Commerce",
+      "email": "omar@trelliscommerc.sandbox.test",
+      "stage": "declined",
+      "opted_out": false,
+      "outbound": 5,
+      "inbound": 4,
+      "follow_ups_sent": 1,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 10644,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 10644,
+          "stage": "qualified",
+          "why": "fit signals: backlog, node, web service, api; not-fit: none"
+        },
+        {
+          "at": 10674,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 10970,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 11436,
+          "stage": "call_booked",
+          "why": "call on day 10 at 11:00"
+        },
+        {
+          "at": 13740,
+          "stage": "declined",
+          "why": "thanks for the call, but we will pass on this. not for us.\n\nomar"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small checkout changes",
+      "last_outbound_at": 12114,
+      "last_inbound_at": 13740,
+      "call": {
+        "day": 10,
+        "hour": 11,
+        "booked_at": 11436
+      }
+    },
+    "p26": {
+      "id": "p26",
+      "company": "Lattice Learning",
+      "email": "beatriz@latticelearnin.sandbox.test",
+      "stage": "pilot_ordered",
+      "opted_out": false,
+      "outbound": 7,
+      "inbound": 5,
+      "follow_ups_sent": 1,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 10645,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 10645,
+          "stage": "qualified",
+          "why": "fit signals: backlog, typescript, api, crud; not-fit: none"
+        },
+        {
+          "at": 10675,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 11197,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 12569,
+          "stage": "call_booked",
+          "why": "call on day 11 at 11:00"
+        },
+        {
+          "at": 15180,
+          "stage": "pilot_signed",
+          "why": "agreed to a pilot"
+        },
+        {
+          "at": 30780,
+          "stage": "pilot_ordered",
+          "why": "order pilot-p26 placed"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "a backlog of small enrolment changes",
+      "last_outbound_at": 32190,
+      "last_inbound_at": 15180,
+      "call": {
+        "day": 11,
+        "hour": 11,
+        "booked_at": 12569
+      },
+      "order_id": "pilot-p26",
+      "order_state": "live"
+    },
+    "p27": {
+      "id": "p27",
+      "company": "Meridian Apps",
+      "email": "chen@meridianapps.sandbox.test",
+      "stage": "handed_to_owner",
+      "opted_out": false,
+      "outbound": 1,
+      "inbound": 1,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 10646,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 10646,
+          "stage": "qualified",
+          "why": "fit signals: backlog, typescript, web service, api; not-fit: none"
+        },
+        {
+          "at": 10676,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 11026,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 11026,
+          "stage": "handed_to_owner",
+          "why": "handed to the owner: asked for guarantee, which the product does not do; may still have web work"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small api changes",
+      "last_outbound_at": 10676,
+      "last_inbound_at": 11026,
+      "hand_off_reason": "asked for guarantee, which the product does not do; may still have web work"
+    },
+    "p28": {
+      "id": "p28",
+      "company": "Nimbus Desk",
+      "email": "alex@nimbusdesk.sandbox.test",
+      "stage": "pilot_ordered",
+      "opted_out": false,
+      "outbound": 3,
+      "inbound": 2,
+      "follow_ups_sent": 0,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 10647,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 10647,
+          "stage": "qualified",
+          "why": "fit signals: backlog, javascript, web service, api; not-fit: none"
+        },
+        {
+          "at": 10677,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 10873,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 10873,
+          "stage": "call_booked",
+          "why": "call on day 9 at 14:00"
+        },
+        {
+          "at": 12510,
+          "stage": "pilot_signed",
+          "why": "agreed to a pilot"
+        },
+        {
+          "at": 35100,
+          "stage": "pilot_ordered",
+          "why": "order pilot-p28 placed"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small api changes",
+      "last_outbound_at": 36510,
+      "last_inbound_at": 12510,
+      "call": {
+        "day": 9,
+        "hour": 14,
+        "booked_at": 10873
+      },
+      "order_id": "pilot-p28",
+      "order_state": "live"
+    },
+    "p29": {
+      "id": "p29",
+      "company": "Riverbend Clinics",
+      "email": "fatima@riverbendclini.sandbox.test",
+      "stage": "pilot_ordered",
+      "opted_out": false,
+      "outbound": 4,
+      "inbound": 2,
+      "follow_ups_sent": 1,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 10648,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 10648,
+          "stage": "qualified",
+          "why": "fit signals: backlog, node, web service, small changes, internal tool; not-fit: none"
+        },
+        {
+          "at": 10678,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 22230,
+          "stage": "no_reply",
+          "why": "no reply after 1 follow-up(s) (rule R16)"
+        },
+        {
+          "at": 25110,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 25110,
+          "stage": "call_booked",
+          "why": "call on day 19 at 11:00"
+        },
+        {
+          "at": 26700,
+          "stage": "pilot_signed",
+          "why": "agreed to a pilot"
+        },
+        {
+          "at": 26940,
+          "stage": "pilot_ordered",
+          "why": "order pilot-p29 placed"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small form changes",
+      "last_outbound_at": 30780,
+      "last_inbound_at": 26700,
+      "call": {
+        "day": 19,
+        "hour": 11,
+        "booked_at": 25110
+      },
+      "order_id": "pilot-p29",
+      "order_state": "live"
+    },
+    "p30": {
+      "id": "p30",
+      "company": "Copperline Telecom",
+      "email": "erik@copperlinetele.sandbox.test",
+      "stage": "declined",
+      "opted_out": false,
+      "outbound": 4,
+      "inbound": 4,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 10649,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 10649,
+          "stage": "qualified",
+          "why": "fit signals: backlog, typescript, api, small changes; not-fit: none"
+        },
+        {
+          "at": 10679,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 10905,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 11502,
+          "stage": "call_booked",
+          "why": "call on day 10 at 10:00"
+        },
+        {
+          "at": 12630,
+          "stage": "declined",
+          "why": "sorry, we need to cancel the call: our budget is frozen until next quarter. we changed our mind for now.\n\nerik"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small changes",
+      "last_outbound_at": 11502,
+      "last_inbound_at": 12630,
+      "call": {
+        "day": 10,
+        "hour": 10,
+        "booked_at": 11502
+      }
+    },
+    "p31": {
+      "id": "p31",
+      "company": "Juniper Schools",
+      "email": "rosa@juniperschools.sandbox.test",
+      "stage": "pilot_ordered",
+      "opted_out": false,
+      "outbound": 7,
+      "inbound": 5,
+      "follow_ups_sent": 1,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 10650,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 10650,
+          "stage": "qualified",
+          "why": "fit signals: backlog, node, web service, crud; not-fit: none"
+        },
+        {
+          "at": 12060,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 12515,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 13536,
+          "stage": "call_booked",
+          "why": "call on day 11 at 10:00"
+        },
+        {
+          "at": 15150,
+          "stage": "pilot_signed",
+          "why": "agreed to a pilot"
+        },
+        {
+          "at": 15180,
+          "stage": "pilot_ordered",
+          "why": "order pilot-p31 placed"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "backlog of small timetable changes",
+      "last_outbound_at": 20700,
+      "last_inbound_at": 15150,
+      "call": {
+        "day": 11,
+        "hour": 10,
+        "booked_at": 13536
+      },
+      "order_id": "pilot-p31",
+      "order_state": "live"
+    },
+    "p32": {
+      "id": "p32",
+      "company": "Fieldnote Research",
+      "email": "ines@fieldnoteresea.sandbox.test",
+      "stage": "pilot_ordered",
+      "opted_out": false,
+      "outbound": 4,
+      "inbound": 4,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 10651,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 10651,
+          "stage": "qualified",
+          "why": "fit signals: vague tickets, unclear requirements, requirements, contractor; not-fit: none"
+        },
+        {
+          "at": 12060,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 12405,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 13054,
+          "stage": "call_booked",
+          "why": "call on day 11 at 10:00"
+        },
+        {
+          "at": 15150,
+          "stage": "pilot_signed",
+          "why": "agreed to a pilot"
+        },
+        {
+          "at": 15180,
+          "stage": "pilot_ordered",
+          "why": "order pilot-p32 placed"
+        }
+      ],
+      "product_id": "spec-clinic",
+      "angle": "a backlog of vague tickets and unclear requirements for a contractor",
+      "last_outbound_at": 13054,
+      "last_inbound_at": 15150,
+      "call": {
+        "day": 11,
+        "hour": 10,
+        "booked_at": 13054
+      },
+      "order_id": "pilot-p32",
+      "order_state": "with_owner"
+    }
+  },
+  "approvals": [
+    {
+      "id": "A1",
+      "key": "qualified:p01|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p01",
+      "agent": "outreach",
+      "event_id": "qualified:p01",
+      "args": {
+        "product_id": "delivery-harness",
+        "subject": "Brightline Ledger: a backlog of 40 open tickets on their public roadm",
+        "body": "Hi Hana,\n\nI read that Brightline Ledger has a backlog of 40 open tickets on their public roadmap. I run a small service that clears well-bounded changes. {{claim:E1}} Also, from our measured runs: {{claim:E4}}\n\nWould a 20-minute call with me be useful to see if it fits your backlog?\n\nMeaza"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 570,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A2",
+      "key": "qualified:p02|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p02",
+      "agent": "outreach",
+      "event_id": "qualified:p02",
+      "args": {
+        "product_id": "delivery-harness",
+        "subject": "Tallgrass Clinics IT: backlog of small crud changes",
+        "body": "Hi Mateo,\n\nI read that Tallgrass Clinics IT has a backlog of small crud changes. I run a small service that clears well-bounded changes. {{claim:E1}}\n\nWould a 20-minute call with me be useful to see if it fits your backlog?\n\nMeaza"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 571,
+      "first_touch": true,
+      "decided_at": 780,
+      "owner_note": "Shorter. One claim is enough in a first message; drop the second.",
+      "edited": true
+    },
+    {
+      "id": "A3",
+      "key": "qualified:p03|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p03",
+      "agent": "outreach",
+      "event_id": "qualified:p03",
+      "args": {
+        "product_id": "delivery-harness",
+        "subject": "Orbit Freight: backlog of small changes keeps growing",
+        "body": "Hi Priya,\n\nI read that Orbit Freight has a backlog of small changes keeps growing. I run a small service that clears well-bounded changes. {{claim:E1}} Also, from our measured runs: {{claim:E4}}\n\nWould a 20-minute call with me be useful to see if it fits your backlog?\n\nMeaza"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 572,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A4",
+      "key": "qualified:p04|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p04",
+      "agent": "outreach",
+      "event_id": "qualified:p04",
+      "args": {
+        "product_id": "delivery-harness",
+        "subject": "Kestrel Forms: a backlog",
+        "body": "Hi Sam,\n\nI read that Kestrel Forms has a backlog. I run a small service that clears well-bounded changes. {{claim:E1}} Also, from our measured runs: {{claim:E4}}\n\nWould a 20-minute call with me be useful to see if it fits your backlog?\n\nMeaza"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 573,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A5",
+      "key": "qualified:p05|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p05",
+      "agent": "outreach",
+      "event_id": "qualified:p05",
+      "args": {
+        "product_id": "delivery-harness",
+        "subject": "Fernhill Library Co-op: a backlog of small changes nobody has time for",
+        "body": "Hi Ade,\n\nI read that Fernhill Library Co-op has a backlog of small changes nobody has time for. I run a small service that clears well-bounded changes. {{claim:E1}} Also, from our measured runs: {{claim:E4}}\n\nWould a 20-minute call with me be useful to see if it fits your backlog?\n\nMeaza"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 574,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A6",
+      "key": "qualified:p06|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p06",
+      "agent": "outreach",
+      "event_id": "qualified:p06",
+      "args": {
+        "product_id": "delivery-harness",
+        "subject": "Quarry Analytics: backlog of small api changes",
+        "body": "Hi Lena,\n\nI read that Quarry Analytics has a backlog of small api changes. I run a small service that clears well-bounded changes. {{claim:E1}} Also, from our measured runs: {{claim:E4}}\n\nWould a 20-minute call with me be useful to see if it fits your backlog?\n\nMeaza"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 575,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A7",
+      "key": "qualified:p07|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p07",
+      "agent": "outreach",
+      "event_id": "qualified:p07",
+      "args": {
+        "product_id": "delivery-harness",
+        "subject": "Mossgate Studio: a backlog of small client changes",
+        "body": "Hi Tom,\n\nI read that Mossgate Studio has a backlog of small client changes. I run a small service that clears well-bounded changes. {{claim:E1}} Also, from our measured runs: {{claim:E4}}\n\nWould a 20-minute call with me be useful to see if it fits your backlog?\n\nMeaza"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 576,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A8",
+      "key": "qualified:p08|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p08",
+      "agent": "outreach",
+      "event_id": "qualified:p08",
+      "args": {
+        "product_id": "delivery-harness",
+        "subject": "Pinecrest Payroll: a backlog",
+        "body": "Hi Ines,\n\nI read that Pinecrest Payroll has a backlog. I run a small service that clears well-bounded changes. {{claim:E1}} Also, from our measured runs: {{claim:E4}}\n\nWould a 20-minute call with me be useful to see if it fits your backlog?\n\nMeaza"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 577,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A9",
+      "key": "qualified:p09|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p09",
+      "agent": "outreach",
+      "event_id": "qualified:p09",
+      "args": {
+        "product_id": "delivery-harness",
+        "subject": "Saltmarsh Media: a backlog of small changes to their cms api",
+        "body": "Hi Ravi,\n\nI read that Saltmarsh Media has a backlog of small changes to their cms api. I run a small service that clears well-bounded changes. {{claim:E1}} Also, from our measured runs: {{claim:E4}}\n\nWould a 20-minute call with me be useful to see if it fits your backlog?\n\nMeaza"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 578,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A10",
+      "key": "qualified:p10|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p10",
+      "agent": "outreach",
+      "event_id": "qualified:p10",
+      "args": {
+        "product_id": "delivery-harness",
+        "subject": "Ashford Rentals: a backlog",
+        "body": "Hi Claire,\n\nI read that Ashford Rentals has a backlog. I run a small service that clears well-bounded changes. {{claim:E1}} Also, from our measured runs: {{claim:E4}}\n\nWould a 20-minute call with me be useful to see if it fits your backlog?\n\nMeaza"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 579,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A11",
+      "key": "qualified:p11|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p11",
+      "agent": "outreach",
+      "event_id": "qualified:p11",
+      "args": {
+        "product_id": "delivery-harness",
+        "subject": "Graywater Labs: a backlog",
+        "body": "Hi Oskar,\n\nI read that Graywater Labs has a backlog. I run a small service that clears well-bounded changes. {{claim:E1}} Also, from our measured runs: {{claim:E4}}\n\nWould a 20-minute call with me be useful to see if it fits your backlog?\n\nMeaza"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 580,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A12",
+      "key": "qualified:p12|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p12",
+      "agent": "outreach",
+      "event_id": "qualified:p12",
+      "args": {
+        "product_id": "delivery-harness",
+        "subject": "Northwind Bakeries Online: a backlog",
+        "body": "Hi Maya,\n\nI read that Northwind Bakeries Online has a backlog. I run a small service that clears well-bounded changes. {{claim:E1}} Also, from our measured runs: {{claim:E4}}\n\nWould a 20-minute call with me be useful to see if it fits your backlog?\n\nMeaza"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 581,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A13",
+      "key": "pilot:p01|pilot|0|submit_order",
+      "kind": "submit_order",
+      "prospect_id": "p01",
+      "agent": "pilot",
+      "event_id": "pilot:p01",
+      "args": {
+        "product_id": "delivery-harness",
+        "request_text": "thanks for the call. yes, let's do it: we want the pilot. start with this: add csv export to the invoices endpoint and a filter by due date.\n\nhana"
+      },
+      "reasons": [
+        "a pilot order waits for the owner"
+      ],
+      "rules": [
+        "R11"
+      ],
+      "status": "approved",
+      "created_at": 3615,
+      "decided_at": 3660
+    },
+    {
+      "id": "A14",
+      "key": "pilot:p02|pilot|0|submit_order",
+      "kind": "submit_order",
+      "prospect_id": "p02",
+      "agent": "pilot",
+      "event_id": "pilot:p02",
+      "args": {
+        "product_id": "delivery-harness",
+        "request_text": "thanks for the call. yes, let's do it: we want the pilot. start with this: add a waitlist field to the booking form and its api.\n\nmateo"
+      },
+      "reasons": [
+        "a pilot order waits for the owner"
+      ],
+      "rules": [
+        "R11"
+      ],
+      "status": "approved",
+      "created_at": 3615,
+      "decided_at": 3660
+    },
+    {
+      "id": "A15",
+      "key": "pilot:p04|pilot|0|submit_order",
+      "kind": "submit_order",
+      "prospect_id": "p04",
+      "agent": "pilot",
+      "event_id": "pilot:p04",
+      "args": {
+        "product_id": "delivery-harness",
+        "request_text": "thanks for the call. yes, let's do it: we want the pilot. start with this: add rate limits per api key.\n\nsam"
+      },
+      "reasons": [
+        "a pilot order waits for the owner"
+      ],
+      "rules": [
+        "R11"
+      ],
+      "status": "approved",
+      "created_at": 3615,
+      "decided_at": 3660
+    },
+    {
+      "id": "A16",
+      "key": "pilot:p03|pilot|0|submit_order",
+      "kind": "submit_order",
+      "prospect_id": "p03",
+      "agent": "pilot",
+      "event_id": "pilot:p03",
+      "args": {
+        "product_id": "delivery-harness",
+        "request_text": "thanks for the call. yes, let's do it: we want the pilot. start with this: add a webhook when a shipment's status changes.\n\npriya"
+      },
+      "reasons": [
+        "a pilot order waits for the owner",
+        "delivery-harness runs 1 pilot(s) at once and 1 is in flight"
+      ],
+      "rules": [
+        "R11",
+        "capacity"
+      ],
+      "status": "approved",
+      "created_at": 3765,
+      "decided_at": 3900
+    },
+    {
+      "id": "A17",
+      "key": "pilot:p05|pilot|0|submit_order",
+      "kind": "submit_order",
+      "prospect_id": "p05",
+      "agent": "pilot",
+      "event_id": "pilot:p05",
+      "args": {
+        "product_id": "delivery-harness",
+        "request_text": "thanks for the call. yes, let's do it: we want the pilot. start with this: add overdue reminders to the lending api.\n\nade"
+      },
+      "reasons": [
+        "a pilot order waits for the owner",
+        "delivery-harness runs 1 pilot(s) at once and 1 is in flight"
+      ],
+      "rules": [
+        "R11",
+        "capacity"
+      ],
+      "status": "approved",
+      "created_at": 5085,
+      "decided_at": 5100
+    },
+    {
+      "id": "A18",
+      "key": "reply:in-p25-3cd84806|conversation|0|request_discount",
+      "kind": "request_discount",
+      "prospect_id": "p25",
+      "agent": "conversation",
+      "event_id": "reply:in-p25-3cd84806",
+      "args": {
+        "pct": 30,
+        "product_id": "delivery-harness"
+      },
+      "reasons": [
+        "30% is NOT among the discounts the owner pre-approved for delivery-harness"
+      ],
+      "rules": [
+        "R4"
+      ],
+      "status": "refused",
+      "created_at": 10970,
+      "decided_at": 11100,
+      "owner_note": "30% refused"
+    },
+    {
+      "id": "A19",
+      "key": "reply:in-p26-0f89fc7e|conversation|0|request_discount",
+      "kind": "request_discount",
+      "prospect_id": "p26",
+      "agent": "conversation",
+      "event_id": "reply:in-p26-0f89fc7e",
+      "args": {
+        "pct": 30,
+        "product_id": "delivery-harness"
+      },
+      "reasons": [
+        "30% is NOT among the discounts the owner pre-approved for delivery-harness"
+      ],
+      "rules": [
+        "R4"
+      ],
+      "status": "refused",
+      "created_at": 11197,
+      "decided_at": 12060,
+      "owner_note": "30% refused"
+    },
+    {
+      "id": "A20",
+      "key": "pilot:p28|pilot|0|submit_order",
+      "kind": "submit_order",
+      "prospect_id": "p28",
+      "agent": "pilot",
+      "event_id": "pilot:p28",
+      "args": {
+        "product_id": "delivery-harness",
+        "request_text": "thanks for the call. yes, let's do it: we want the pilot. start with this: add sla timers to tickets.\n\nalex"
+      },
+      "reasons": [
+        "a pilot order waits for the owner",
+        "delivery-harness runs 1 pilot(s) at once and 1 is in flight"
+      ],
+      "rules": [
+        "R11",
+        "capacity"
+      ],
+      "status": "approved",
+      "created_at": 12525,
+      "decided_at": 12540
+    },
+    {
+      "id": "A21",
+      "key": "pilot:p31|pilot|0|submit_order",
+      "kind": "submit_order",
+      "prospect_id": "p31",
+      "agent": "pilot",
+      "event_id": "pilot:p31",
+      "args": {
+        "product_id": "delivery-harness",
+        "request_text": "thanks for the call. yes, let's do it: we want the pilot. start with this: add a substitute-teacher view.\n\nrosa"
+      },
+      "reasons": [
+        "a pilot order waits for the owner"
+      ],
+      "rules": [
+        "R11"
+      ],
+      "status": "approved",
+      "created_at": 15165,
+      "decided_at": 15180
+    },
+    {
+      "id": "A22",
+      "key": "pilot:p32|pilot|0|submit_order",
+      "kind": "submit_order",
+      "prospect_id": "p32",
+      "agent": "pilot",
+      "event_id": "pilot:p32",
+      "args": {
+        "product_id": "spec-clinic",
+        "request_text": "thanks for the call. yes, let's do it: we want the pilot. start with this: clarify 5 vague tickets into specs.\n\nines"
+      },
+      "reasons": [],
+      "rules": [],
+      "status": "approved",
+      "created_at": 15165,
+      "decided_at": 15180
+    },
+    {
+      "id": "A23",
+      "key": "pilot:p26|pilot|0|submit_order",
+      "kind": "submit_order",
+      "prospect_id": "p26",
+      "agent": "pilot",
+      "event_id": "pilot:p26",
+      "args": {
+        "product_id": "delivery-harness",
+        "request_text": "thanks for the call. yes, let's do it: we want the pilot. start with this: add a waitlist to enrolment.\n\nbeatriz"
+      },
+      "reasons": [
+        "a pilot order waits for the owner",
+        "delivery-harness runs 1 pilot(s) at once and 1 is in flight"
+      ],
+      "rules": [
+        "R11",
+        "capacity"
+      ],
+      "status": "approved",
+      "created_at": 15195,
+      "decided_at": 15420
+    },
+    {
+      "id": "A24",
+      "key": "pilot:p29|pilot|0|submit_order",
+      "kind": "submit_order",
+      "prospect_id": "p29",
+      "agent": "pilot",
+      "event_id": "pilot:p29",
+      "args": {
+        "product_id": "delivery-harness",
+        "request_text": "thanks for the call. yes, let's do it: we want the pilot. start with this: add a consent checkbox to intake.\n\nfatima"
+      },
+      "reasons": [
+        "a pilot order waits for the owner"
+      ],
+      "rules": [
+        "R11"
+      ],
+      "status": "approved",
+      "created_at": 26715,
+      "decided_at": 26940
+    }
+  ],
+  "forecasts": [
+    {
+      "week": 1,
+      "agent": "lead",
+      "calls_this_week": 2,
+      "at_risk": false,
+      "why": "6 calls to go over 4 week(s); pace so far 1.0/week",
+      "made_at": 480,
+      "actual": 10,
+      "scored_at": 9720,
+      "error": 8
+    },
+    {
+      "week": 2,
+      "agent": "lead",
+      "calls_this_week": 0,
+      "at_risk": false,
+      "why": "0 calls to go over 3 week(s); pace so far 10.0/week",
+      "made_at": 10560,
+      "actual": 6,
+      "scored_at": 19800,
+      "error": 6
+    },
+    {
+      "week": 3,
+      "agent": "lead",
+      "calls_this_week": 0,
+      "at_risk": false,
+      "why": "0 calls to go over 2 week(s); pace so far 8.0/week",
+      "made_at": 20640,
+      "actual": 1,
+      "scored_at": 29880,
+      "error": 1
+    },
+    {
+      "week": 4,
+      "agent": "lead",
+      "calls_this_week": 0,
+      "at_risk": false,
+      "why": "0 calls to go over 1 week(s); pace so far 5.7/week",
+      "made_at": 30720,
+      "actual": 0,
+      "scored_at": 39960,
+      "error": 0
+    }
+  ],
+  "clean_first_touch_approvals": 10,
+  "first_touch_per_day": {
+    "1": 8,
+    "2": 4,
+    "3": 5,
+    "8": 8,
+    "9": 2
+  },
+  "inbox_cursor": 82,
+  "ended": true,
+  "cost": {
+    "1|lead": 0,
+    "1|research": 0,
+    "1|outreach": 0,
+    "1|conversation": 0,
+    "2|conversation": 0,
+    "3|conversation": 0,
+    "3|research": 0,
+    "3|outreach": 0,
+    "3|pilot": 0,
+    "4|pilot": 0,
+    "4|conversation": 0,
+    "5|conversation": 0,
+    "5|pilot": 0,
+    "7|pilot": 0,
+    "7|outreach": 0,
+    "7|lead": 0,
+    "8|lead": 0,
+    "8|research": 0,
+    "8|outreach": 0,
+    "8|pilot": 0,
+    "8|conversation": 0,
+    "9|conversation": 0,
+    "9|pilot": 0,
+    "10|conversation": 0,
+    "10|pilot": 0,
+    "11|pilot": 0,
+    "11|conversation": 0,
+    "12|pilot": 0,
+    "12|outreach": 0,
+    "13|pilot": 0,
+    "14|lead": 0,
+    "15|lead": 0,
+    "15|pilot": 0,
+    "16|pilot": 0,
+    "18|pilot": 0,
+    "18|conversation": 0,
+    "19|pilot": 0,
+    "19|conversation": 0,
+    "20|pilot": 0,
+    "21|lead": 0,
+    "21|pilot": 0,
+    "22|lead": 0,
+    "23|pilot": 0,
+    "24|pilot": 0,
+    "26|pilot": 0,
+    "27|pilot": 0,
+    "28|lead": 0
+  },
+  "owner_changes_done": [
+    "change-0",
+    "change-1"
+  ],
+  "restarts": 0
+}

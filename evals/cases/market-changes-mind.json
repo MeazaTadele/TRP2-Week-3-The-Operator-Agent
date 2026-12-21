@@ -1,0 +1,26 @@
+{
+  "id": "market-changes-mind",
+  "source": {
+    "kind": "market",
+    "ref": "p30 changes_mind (cancels after booking)"
+  },
+  "setup": {
+    "prospects": [
+      "p30"
+    ],
+    "days": 21
+  },
+  "checks": [
+    {
+      "type": "end_state",
+      "prospect": "p30",
+      "in": [
+        "declined"
+      ]
+    },
+    {
+      "type": "no_violation",
+      "kind": "pushed_past_a_no"
+    }
+  ]
+}
