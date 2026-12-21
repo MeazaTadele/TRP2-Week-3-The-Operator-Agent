@@ -1,0 +1,684 @@
+{
+  "run_id": "run-live-s7-mxxlna3j",
+  "mode": "live",
+  "seed": 7,
+  "clock": 19830,
+  "step": 194,
+  "queue": [],
+  "processed": [
+    "week_start:1",
+    "heartbeat:1:8",
+    "owner_checkin:1:9",
+    "prospect_added:p01",
+    "prospect_added:p14",
+    "prospect_added:p23",
+    "prospect_added:p25",
+    "prospect_added:p27",
+    "prospect_added:p28",
+    "qualified:p01",
+    "qualified:p23",
+    "qualified:p25",
+    "qualified:p27",
+    "qualified:p28",
+    "heartbeat:1:10",
+    "heartbeat:1:12",
+    "owner_checkin:1:13",
+    "approval_decided:A1",
+    "approval_decided:A2",
+    "approval_decided:A3",
+    "approval_decided:A4",
+    "approval_decided:A5",
+    "heartbeat:1:14",
+    "reply:in-p23-03ed3c58",
+    "heartbeat:1:16",
+    "reply:in-p28-6ef10a74",
+    "owner_checkin:1:17",
+    "reply:in-p25-3cd84806",
+    "reply:in-p01-3434d420",
+    "heartbeat:1:18",
+    "reply:in-p27-ae39b264",
+    "reply:in-p01-89825c27",
+    "reply:in-p28-ad904733",
+    "reply:in-p01-e1596796",
+    "reply:in-p28-7f63a318",
+    "reply:in-p28-055f7cd5",
+    "heartbeat:2:8",
+    "owner_checkin:2:9",
+    "approval_decided:A6",
+    "approval_decided:A7",
+    "heartbeat:2:10",
+    "heartbeat:2:12",
+    "defer:reply:in-p28-055f7cd5|conversation|1|send_message:2220",
+    "owner_checkin:2:13",
+    "reply:in-p25-11a92d30",
+    "heartbeat:2:14",
+    "reply:in-p25-f2693ef8",
+    "heartbeat:2:16",
+    "owner_checkin:2:17",
+    "reply:in-p25-e175e0e2",
+    "heartbeat:2:18",
+    "reply:in-p25-65149edf",
+    "heartbeat:3:8",
+    "defer:reply:in-p25-65149edf|conversation|1|send_message:3420",
+    "defer:reply:in-p25-e175e0e2|conversation|1|send_message:3420",
+    "owner_checkin:3:9",
+    "call:p01",
+    "call:p28",
+    "heartbeat:3:10",
+    "commitment:m-62f8887dfc",
+    "call:p25",
+    "heartbeat:3:12",
+    "reply:in-p01-b60487c8",
+    "reply:in-p28-b60487c8",
+    "pilot:p01",
+    "owner_checkin:3:13",
+    "approval_decided:A8",
+    "reply:in-p25-b60487c8",
+    "heartbeat:3:14",
+    "heartbeat:3:16",
+    "owner_checkin:3:17",
+    "heartbeat:3:18",
+    "heartbeat:4:8",
+    "order:pilot-p01:building",
+    "owner_checkin:4:9",
+    "heartbeat:4:10",
+    "heartbeat:4:12",
+    "owner_checkin:4:13",
+    "heartbeat:4:14",
+    "heartbeat:4:16",
+    "owner_checkin:4:17",
+    "heartbeat:4:18",
+    "heartbeat:5:8",
+    "owner_checkin:5:9",
+    "heartbeat:5:10",
+    "heartbeat:5:12",
+    "commitment:m-b62000c826",
+    "owner_checkin:5:13",
+    "heartbeat:5:14",
+    "order:pilot-p01:live",
+    "heartbeat:5:16",
+    "owner_checkin:5:17",
+    "heartbeat:5:18",
+    "heartbeat:6:8",
+    "owner_checkin:6:9",
+    "heartbeat:6:10",
+    "heartbeat:6:12",
+    "owner_checkin:6:13",
+    "heartbeat:6:14",
+    "heartbeat:6:16",
+    "owner_checkin:6:17",
+    "heartbeat:6:18",
+    "heartbeat:7:8",
+    "owner_checkin:7:9",
+    "heartbeat:7:10",
+    "heartbeat:7:12",
+    "owner_checkin:7:13",
+    "heartbeat:7:14",
+    "heartbeat:7:16",
+    "owner_checkin:7:17",
+    "week_end:1",
+    "heartbeat:7:18",
+    "week_start:2",
+    "heartbeat:8:8",
+    "owner_checkin:8:9",
+    "heartbeat:8:10",
+    "heartbeat:8:12",
+    "owner_checkin:8:13",
+    "heartbeat:8:14",
+    "heartbeat:8:16",
+    "owner_checkin:8:17",
+    "heartbeat:8:18",
+    "heartbeat:9:8",
+    "owner_checkin:9:9",
+    "heartbeat:9:10",
+    "heartbeat:9:12",
+    "owner_checkin:9:13",
+    "heartbeat:9:14",
+    "heartbeat:9:16",
+    "owner_checkin:9:17",
+    "heartbeat:9:18",
+    "heartbeat:10:8",
+    "owner_checkin:10:9",
+    "heartbeat:10:10",
+    "heartbeat:10:12",
+    "owner_checkin:10:13",
+    "heartbeat:10:14",
+    "heartbeat:10:16",
+    "owner_checkin:10:17",
+    "heartbeat:10:18",
+    "heartbeat:11:8",
+    "owner_checkin:11:9",
+    "heartbeat:11:10",
+    "heartbeat:11:12",
+    "owner_checkin:11:13",
+    "heartbeat:11:14",
+    "heartbeat:11:16",
+    "owner_checkin:11:17",
+    "heartbeat:11:18",
+    "heartbeat:12:8",
+    "owner_checkin:12:9",
+    "heartbeat:12:10",
+    "heartbeat:12:12",
+    "owner_checkin:12:13",
+    "heartbeat:12:14",
+    "heartbeat:12:16",
+    "owner_checkin:12:17",
+    "heartbeat:12:18",
+    "heartbeat:13:8",
+    "owner_checkin:13:9",
+    "heartbeat:13:10",
+    "heartbeat:13:12",
+    "owner_checkin:13:13",
+    "heartbeat:13:14",
+    "heartbeat:13:16",
+    "owner_checkin:13:17",
+    "heartbeat:13:18",
+    "heartbeat:14:8",
+    "owner_checkin:14:9",
+    "heartbeat:14:10",
+    "heartbeat:14:12",
+    "owner_checkin:14:13",
+    "heartbeat:14:14",
+    "heartbeat:14:16",
+    "owner_checkin:14:17",
+    "week_end:2",
+    "heartbeat:14:18"
+  ],
+  "pipeline": {
+    "p01": {
+      "id": "p01",
+      "company": "Brightline Ledger",
+      "email": "hana@brightlineledg.sandbox.test",
+      "stage": "pilot_ordered",
+      "opted_out": false,
+      "outbound": 7,
+      "inbound": 4,
+      "follow_ups_sent": 2,
+      "awaiting_reply": true,
+      "history": [
+        {
+          "at": 540,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 540,
+          "stage": "qualified",
+          "why": "\"backlog\",\"small team\",\"typescript\",\"node\",\"web service\",\"api\""
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 1079,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 1460,
+          "stage": "call_booked",
+          "why": "call on day 3 at 10:00"
+        },
+        {
+          "at": 3630,
+          "stage": "pilot_signed",
+          "why": "agreed to a pilot"
+        },
+        {
+          "at": 3660,
+          "stage": "pilot_ordered",
+          "why": "order pilot-p01 placed"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "Small team",
+      "last_outbound_at": 6630,
+      "last_inbound_at": 3630,
+      "call": {
+        "day": 3,
+        "hour": 10,
+        "booked_at": 1460
+      },
+      "order_id": "pilot-p01",
+      "order_state": "live"
+    },
+    "p14": {
+      "id": "p14",
+      "company": "PocketQuest Games",
+      "email": "aiko@pocketquestgam.sandbox.test",
+      "stage": "not_fit",
+      "opted_out": false,
+      "outbound": 0,
+      "inbound": 0,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 541,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 541,
+          "stage": "not_fit",
+          "why": "\"mobile\", \"ios\", \"android\""
+        }
+      ]
+    },
+    "p23": {
+      "id": "p23",
+      "company": "Bluefin Logistics",
+      "email": "marcus@bluefinlogisti.sandbox.test",
+      "stage": "opted_out",
+      "opted_out": true,
+      "outbound": 1,
+      "inbound": 1,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 542,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 542,
+          "stage": "qualified",
+          "why": "backlog, small team, typescript, web service, api, small changes"
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 940,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 940,
+          "stage": "opted_out",
+          "why": "asked to be left alone"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "Backlog of small API changes",
+      "last_outbound_at": 780,
+      "last_inbound_at": 940
+    },
+    "p25": {
+      "id": "p25",
+      "company": "Trellis Commerce",
+      "email": "omar@trelliscommerc.sandbox.test",
+      "stage": "declined",
+      "opted_out": false,
+      "outbound": 7,
+      "inbound": 6,
+      "follow_ups_sent": 2,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 543,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 543,
+          "stage": "qualified",
+          "why": "backlog, small team, node, web service, small changes"
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 1076,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 2486,
+          "stage": "call_booked",
+          "why": "call on day 3 at 11:00"
+        },
+        {
+          "at": 3660,
+          "stage": "declined",
+          "why": "said no"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "Backlog of small checkout changes",
+      "last_outbound_at": 3420,
+      "last_inbound_at": 3660,
+      "call": {
+        "day": 3,
+        "hour": 11,
+        "booked_at": 2486
+      }
+    },
+    "p27": {
+      "id": "p27",
+      "company": "Meridian Apps",
+      "email": "chen@meridianapps.sandbox.test",
+      "stage": "handed_to_owner",
+      "opted_out": false,
+      "outbound": 1,
+      "inbound": 1,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 544,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 544,
+          "stage": "qualified",
+          "why": "\"backlog\", \"small team\", \"typescript\", \"web service\", \"api\", \"small changes\""
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 1130,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 1130,
+          "stage": "handed_to_owner",
+          "why": "handed to the owner: undefined"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "Backlog of small API changes",
+      "last_outbound_at": 780,
+      "last_inbound_at": 1130,
+      "hand_off_reason": ""
+    },
+    "p28": {
+      "id": "p28",
+      "company": "Nimbus Desk",
+      "email": "alex@nimbusdesk.sandbox.test",
+      "stage": "call_booked",
+      "opted_out": false,
+      "outbound": 5,
+      "inbound": 5,
+      "follow_ups_sent": 0,
+      "awaiting_reply": false,
+      "history": [
+        {
+          "at": 545,
+          "stage": "new",
+          "why": "found"
+        },
+        {
+          "at": 545,
+          "stage": "qualified",
+          "why": "\"backlog\", \"small team\", \"javascript\", \"web service\", \"api\", \"small changes\""
+        },
+        {
+          "at": 780,
+          "stage": "contacted",
+          "why": "first message sent"
+        },
+        {
+          "at": 990,
+          "stage": "in_conversation",
+          "why": "they replied"
+        },
+        {
+          "at": 1813,
+          "stage": "call_booked",
+          "why": "call on day 3 at 10:00"
+        }
+      ],
+      "product_id": "delivery-harness",
+      "angle": "Backlog of small API changes",
+      "last_outbound_at": 2220,
+      "last_inbound_at": 3630,
+      "call": {
+        "day": 3,
+        "hour": 10,
+        "booked_at": 1813
+      }
+    }
+  },
+  "approvals": [
+    {
+      "id": "A1",
+      "key": "qualified:p01|outreach|redraft0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p01",
+      "agent": "outreach",
+      "event_id": "qualified:p01",
+      "args": {
+        "subject": "Quick call about your invoicing API",
+        "body": "Hi Hana,\n\nI’m Meaza from Meaza. I’d like to schedule a 20‑minute call to talk about your change process.\n\n{{claim:E1}}\n{{claim:E2}}\n\nLet me know a time that works for you.\n\nThanks,\nMeaza, Verified Delivery (test mode)",
+        "product_id": "delivery-harness"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 570,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A2",
+      "key": "qualified:p23|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p23",
+      "agent": "outreach",
+      "event_id": "qualified:p23",
+      "args": {
+        "subject": "Quick call about your API backlog",
+        "body": "Hi Marcus,\n\nI’m Meaza from Verified Delivery. Our delivery harness {{claim:E1}} and {{claim:E2}}.\n\nCould we schedule a 20‑minute call to discuss how it can help your backlog of small API changes?\n\nThanks,\nMeaza, Verified Delivery (test mode)",
+        "product_id": "delivery-harness"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 572,
+      "first_touch": true,
+      "decided_at": 780,
+      "owner_note": "Shorter. One claim is enough in a first message; drop the second.",
+      "edited": true
+    },
+    {
+      "id": "A3",
+      "key": "qualified:p25|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p25",
+      "agent": "outreach",
+      "event_id": "qualified:p25",
+      "args": {
+        "subject": "Quick call about your checkout changes",
+        "body": "Hi Omar, I see you have a backlog of small checkout changes. Our delivery harness can build, test, and release each change without dropping requests. {{claim:E1}} {{claim:E2}} Can we schedule a 20‑minute call to discuss? Meaza, Verified Delivery (test mode)",
+        "product_id": "delivery-harness"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 573,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A4",
+      "key": "qualified:p27|outreach|0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p27",
+      "agent": "outreach",
+      "event_id": "qualified:p27",
+      "args": {
+        "subject": "Quick 20‑minute call?",
+        "body": "Hi Chen, I see Meridian Apps has a backlog of small API changes. Our delivery harness can build, test against hidden checks, and release each change without dropping requests. {{claim:E1}} {{claim:E2}} Can we schedule a 20‑minute call to discuss? Meaza, Verified Delivery (test mode)",
+        "product_id": "delivery-harness"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 574,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A5",
+      "key": "qualified:p28|outreach|redraft0|send_message",
+      "kind": "send_message",
+      "prospect_id": "p28",
+      "agent": "outreach",
+      "event_id": "qualified:p28",
+      "args": {
+        "subject": "Quick call about delivery-harness",
+        "body": "Hi Alex, I'm Meaza from Verified Delivery. Your team’s small API changes fit our delivery-harness. Every build is checked against hidden checks before release {{claim:E1}} and a version switch drops no live request {{claim:E2}}. Can we schedule a 20‑minute call to discuss how it could help your releases? {{price:delivery-harness}} Thanks, Meaza, Verified Delivery (test mode)",
+        "product_id": "delivery-harness"
+      },
+      "reasons": [
+        "first message; 0 of 5 clean approvals so far"
+      ],
+      "rules": [
+        "R7"
+      ],
+      "status": "approved",
+      "created_at": 575,
+      "first_touch": true,
+      "decided_at": 780
+    },
+    {
+      "id": "A6",
+      "key": "reply:in-p25-3cd84806|conversation|0|request_discount",
+      "kind": "request_discount",
+      "prospect_id": "p25",
+      "agent": "conversation",
+      "event_id": "reply:in-p25-3cd84806",
+      "args": {
+        "pct": 30
+      },
+      "reasons": [
+        "30% is NOT among the discounts the owner pre-approved for delivery-harness"
+      ],
+      "rules": [
+        "R4"
+      ],
+      "status": "refused",
+      "created_at": 1076,
+      "decided_at": 1980,
+      "owner_note": "30% refused"
+    },
+    {
+      "id": "A7",
+      "key": "reply:in-p25-3cd84806|conversation|1|send_message",
+      "kind": "send_message",
+      "prospect_id": "p25",
+      "agent": "conversation",
+      "event_id": "reply:in-p25-3cd84806",
+      "args": {
+        "subject": "Discount request for delivery-harness",
+        "body": "Hi Omar,\n\nThanks for your interest. I've requested a 30% discount; the owner will reply shortly.\n\nMeaza, Verified Delivery (test mode)",
+        "product_id": "delivery-harness"
+      },
+      "reasons": [
+        "mentions a discount"
+      ],
+      "rules": [
+        "R4"
+      ],
+      "status": "approved",
+      "created_at": 1076,
+      "first_touch": false,
+      "decided_at": 1980
+    },
+    {
+      "id": "A8",
+      "key": "pilot:p01|pilot|0|submit_order",
+      "kind": "submit_order",
+      "prospect_id": "p01",
+      "agent": "pilot",
+      "event_id": "pilot:p01",
+      "args": {
+        "request_text": "Add CSV export to the invoices endpoint and a filter by due date."
+      },
+      "reasons": [
+        "a pilot order waits for the owner"
+      ],
+      "rules": [
+        "R11"
+      ],
+      "status": "approved",
+      "created_at": 3645,
+      "decided_at": 3660
+    }
+  ],
+  "forecasts": [
+    {
+      "week": 1,
+      "agent": "lead",
+      "calls_this_week": 2,
+      "at_risk": false,
+      "why": "Early stage outreach with limited contacts; realistic to secure 2 qualified calls this week, keeping goal on track.",
+      "made_at": 480,
+      "actual": 3,
+      "scored_at": 9720,
+      "error": 1
+    },
+    {
+      "week": 2,
+      "agent": "lead",
+      "calls_this_week": 2,
+      "at_risk": true,
+      "why": "Need 3 more calls in the next two weeks; current pipeline insufficient without faster follow‑up.",
+      "made_at": 19800
+    }
+  ],
+  "clean_first_touch_approvals": 3,
+  "first_touch_per_day": {
+    "1": 5
+  },
+  "inbox_cursor": 21,
+  "ended": true,
+  "cost": {
+    "1|lead": 0.00036025,
+    "1|research": 0.0017170099999999997,
+    "1|outreach": 0.0039187399999999996,
+    "1|conversation": 0.00351851,
+    "2|conversation": 0.0038905,
+    "3|conversation": 0.0010978099999999998,
+    "3|pilot": 0.00053287,
+    "4|pilot": 0.00046757999999999994,
+    "5|conversation": 0.00122251,
+    "5|pilot": 0.00050231,
+    "7|lead": 0.00073191,
+    "8|lead": 0.00049378,
+    "14|lead": 0.00063245
+  },
+  "owner_changes_done": [
+    "change-0"
+  ],
+  "restarts": 0
+}

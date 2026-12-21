@@ -53,7 +53,7 @@ export function liveChat(runtimeDir: string): ChatFn {
     if (!tables.has(options.provider)) tables.set(options.provider, await loadPrices(runtimeDir, options.provider));
     let lastError = "";
     let jsonMode = true;
-    for (let attempt = 1; attempt <= 4; attempt++) {
+    for (let attempt = 1; attempt <= 7; attempt++) {
       const response = await fetch(`${p.base_url}/chat/completions`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${process.env[p.key_env] ?? "proxy-injected"}` },
@@ -85,7 +85,11 @@ export function liveChat(runtimeDir: string): ChatFn {
       }
       // Rate limits and overloads: wait and try again. Anything else: give up now.
       if (![0, 429, 500, 502, 503].includes(response.status)) break;
-      await new Promise((resolve) => setTimeout(resolve, 2000 * attempt * attempt));
+      // Live slice v2 (21 Dec): a 429 outlasted three short waits and a prospect's pilot
+      // request was dropped (F11). Wait as long as the provider says, plus a margin.
+      const asked = Number(response.headers?.get?.("retry-after")) || Number(/try again in ([\d.]+)s/i.exec(lastError)?.[1]);
+      const waitMs = asked > 0 ? Math.min(60_000, asked * 1000 + 1500) : 2000 * attempt * attempt;
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
     }
     throw new Error(`${options.provider}/${options.model}: ${lastError}`);
   };

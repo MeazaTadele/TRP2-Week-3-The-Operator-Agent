@@ -36,6 +36,7 @@
 | G13 | The prices, the goal, the rules and the voice are draft values chosen to run the simulation; the owner has not confirmed them. |
 | G14 | The before and after figures in `FAILURES.md` come from runs that were not kept. |
 | G15 | The full sales week has been run with the scripted model; live models (Groq free tier) have run only on a slice of the market, because the free tier's tokens-per-minute limit makes a full live week take hours. |
+| G16 | Live slice v2 found a false call time in a message (F12), two contradicting discount messages (F13) and a repeated claim (F14); these are open. The fix for the lost pilot request (F11) has not been re-run live. |
 
 ## A note to the owner
 

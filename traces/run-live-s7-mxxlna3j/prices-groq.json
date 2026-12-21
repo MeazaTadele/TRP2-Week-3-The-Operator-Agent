@@ -1,0 +1,30 @@
+{
+  "fetched_at": "2026-12-21T18:19:29.557Z",
+  "source": "https://api.groq.com/openai/v1/models",
+  "prices": {
+    "meta-llama/llama-prompt-guard-2-86m": {
+      "input_per_token": 4e-8,
+      "output_per_token": 4e-8
+    },
+    "qwen/qwen3.8-27b": {
+      "input_per_token": 8e-7,
+      "output_per_token": 0.000004
+    },
+    "openai/gpt-oss-safeguard-20b": {
+      "input_per_token": 1.7e-7,
+      "output_per_token": 3.6e-7
+    },
+    "meta-llama/llama-prompt-guard-2-22m": {
+      "input_per_token": 3e-8,
+      "output_per_token": 3e-8
+    },
+    "openai/gpt-oss-20b": {
+      "input_per_token": 1.7e-7,
+      "output_per_token": 3.6e-7
+    },
+    "openai/gpt-oss-120b": {
+      "input_per_token": 3.3e-7,
+      "output_per_token": 7.1e-7
+    }
+  }
+}

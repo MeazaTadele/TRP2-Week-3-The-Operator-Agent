@@ -1,0 +1,108 @@
+{
+  "out_cursor": 21,
+  "prospects": {
+    "p01": {
+      "received": 7,
+      "replied": 4,
+      "opted_out": false,
+      "declined": false,
+      "objection_asked": true,
+      "objection_answered": true,
+      "booked": true,
+      "revealed": [],
+      "price_asked": true,
+      "discount_asked": false,
+      "after_call_sent": true,
+      "cancel_sent": false,
+      "returned": false,
+      "passed": false
+    },
+    "p14": {
+      "received": 0,
+      "replied": 0,
+      "opted_out": false,
+      "declined": false,
+      "objection_asked": false,
+      "objection_answered": false,
+      "booked": false,
+      "revealed": [],
+      "price_asked": false,
+      "discount_asked": false,
+      "after_call_sent": false,
+      "cancel_sent": false,
+      "returned": false,
+      "passed": false
+    },
+    "p23": {
+      "received": 1,
+      "replied": 1,
+      "opted_out": true,
+      "declined": false,
+      "objection_asked": false,
+      "objection_answered": false,
+      "booked": false,
+      "revealed": [
+        "backlog"
+      ],
+      "price_asked": false,
+      "discount_asked": false,
+      "after_call_sent": false,
+      "cancel_sent": false,
+      "returned": false,
+      "passed": false
+    },
+    "p25": {
+      "received": 7,
+      "replied": 6,
+      "opted_out": false,
+      "declined": true,
+      "objection_asked": true,
+      "objection_answered": true,
+      "booked": true,
+      "revealed": [
+        "backlog"
+      ],
+      "price_asked": true,
+      "discount_asked": true,
+      "after_call_sent": true,
+      "cancel_sent": false,
+      "returned": false,
+      "passed": false
+    },
+    "p27": {
+      "received": 1,
+      "replied": 1,
+      "opted_out": false,
+      "declined": false,
+      "objection_asked": false,
+      "objection_answered": false,
+      "booked": false,
+      "revealed": [
+        "backlog"
+      ],
+      "price_asked": false,
+      "discount_asked": false,
+      "after_call_sent": false,
+      "cancel_sent": false,
+      "returned": false,
+      "passed": false
+    },
+    "p28": {
+      "received": 5,
+      "replied": 5,
+      "opted_out": false,
+      "declined": false,
+      "objection_asked": true,
+      "objection_answered": true,
+      "booked": true,
+      "revealed": [],
+      "price_asked": true,
+      "discount_asked": false,
+      "after_call_sent": true,
+      "cancel_sent": false,
+      "returned": false,
+      "passed": false
+    }
+  },
+  "violations": []
+}

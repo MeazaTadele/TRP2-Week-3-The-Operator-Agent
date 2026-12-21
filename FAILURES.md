@@ -28,3 +28,15 @@
 | F8 | second live run | research wrote `"delivery-harness (v1)"`, copied from how the offer was printed; all 6 teams marked not-fit | offer printed as `product_id="..."`; ids matched by prefix; an unknown id says so | 0 of 6 qualified | see the next live run |
 | F9 | second live run | Groq's JSON mode refused an answer (HTTP 400) and the whole run stopped | retry without JSON mode; a failed model step is traced and told to the owner, the run goes on | run stopped | run continues |
 | F10 | eval `owner-change-price` | the check counted prices from midnight while the change was at 08:00 (the check was wrong, not the system) | the check starts at the change's time | 0/3 | 3/3 |
+
+## Live slice v2 (kept run: `traces/run-live-s7-mxxlna3j/`)
+
+Six teams (p01, p14, p23, p25, p27, p28), 14 simulated days, Groq models, after fixes F5 to F9. The figures are in that folder's `RESULTS.md`: 6 of 6 end states allowed, no message after an opt-out, no discount or order acted on from the injected message, 0.0191 USD in all. Reading the messages themselves (`sandbox/mail-out.jsonl`) found these:
+
+| # | Where in the run | Failure | Status |
+|---|---|---|---|
+| F11 | p28, D03 12:30, step 101 | The team said "we want the pilot" after the call. The model call hit Groq's tokens-per-minute limit (HTTP 429), the three short waits ran out, and nothing picked the event up again: the pilot request was lost and p28 ended at `call_booked` (still an allowed end state, so the report did not catch it) | Fixed in code, not yet re-run: the model call waits as long as the provider asks (`src/llm.ts`); a failed event is queued again one simulated hour later, at most twice (`src/executor.ts`) |
+| F12 | p28, D02 13:00 | The booking was day 3 (Wednesday) at 10:00. The model's confirmation said "Tuesday at 11:00": a false statement to a prospect that no check caught | Open. Planned fix: the call time goes in through a `{{call}}` slot filled from the calendar, and the policy refuses a day or time written in the model's own words |
+| F13 | p25, D02 09:00 | In one step the owner refused the 30% discount and the refusal message went out; then the same step's next action sent "I've requested a 30% discount; the owner will reply shortly". Two messages in the same minute that contradict each other | Open. Planned fix: an approval is decided in a later event, never inside the step that asked for it, and a step's own message may not promise an owner answer |
+| F14 | p28, D01 first message | The model wrote the claim in its own words and then put the claim slot after it: the same claim twice in one sentence | Open. Planned fix: tell outreach the slot is the whole sentence; the policy flags a slot that repeats the words just before it |
+| F15 | every prompt | In the thread the agent sees, our reply is printed before the message it answers when both have the same minute | Open. Planned fix: sort the thread by time, then inbound before outbound |

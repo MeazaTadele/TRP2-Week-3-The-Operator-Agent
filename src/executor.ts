@@ -102,6 +102,10 @@ export class Executor {
         const message = (error as Error).message;
         tracer.write({ step, kind: "agent", sim_at: state.clock, sim_time: simTime(state.clock), trigger: { event_id: event.id, type: event.type, prospect_id: event.prospect_id }, agent: `${agent.id}@${agent.version}`, context: { sources: ctx.sources, total_chars: ctx.total_chars, prompt_file: promptFile }, decision: { parse_error: `model call failed: ${message}` }, note: "model failed; no action taken" });
         this.ownerInbox("model_failed", `${agent.id} could not run for ${event.type} ${event.prospect_id ?? ""}: ${message}`, { prospect_id: event.prospect_id });
+        // F11 (live slice v2): a pilot request was lost when the model failed. A failed
+        // event is tried again one simulated hour later, at most twice.
+        const tries = (event.id.match(/:retry/g) ?? []).length;
+        if (tries < 2 && event.type !== "heartbeat") enqueue(state, { ...event, id: `${event.id}:retry${tries + 1}`, at: state.clock + 60 });
         return;
       }
       let parsed = parseJsonObject(result.text);
