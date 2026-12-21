@@ -1,2 +1,2 @@
-{"scope":"prospect","subject":"p24","key":"fit","value":"[forgotten on request]","kind":"fact","source":{"type":"agent","ref":"research@1 on prospect_added:p24"},"sim_at":10643,"id":"m-13ec5184d1","wall_at":"2026-12-21T18:25:03.367Z"}
-{"id":"m-76fb847daf","scope":"prospect","subject":"p24","key":"forgotten","value":"asked to delete their details","kind":"tombstone","source":{"type":"message","ref":"asked to delete their details"},"sim_at":12133,"wall_at":"2026-12-21T18:25:03.526Z"}
+{"scope":"prospect","subject":"p24","key":"fit","value":"[forgotten on request]","kind":"fact","source":{"type":"agent","ref":"research@1 on prospect_added:p24"},"sim_at":10643,"id":"m-d86dd65df4","wall_at":"2026-12-21T18:55:47.913Z"}
+{"id":"m-76fb847daf","scope":"prospect","subject":"p24","key":"forgotten","value":"asked to delete their details","kind":"tombstone","source":{"type":"message","ref":"asked to delete their details"},"sim_at":12133,"wall_at":"2026-12-21T18:55:48.102Z"}

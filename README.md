@@ -66,7 +66,7 @@ npm run export -- --runtime runtime/scripted --submit
 Run the evals k times each and score pass^k:
 
 ```bash
-npm run evals -- --mode scripted --k 3 --label v1-scripted
+npm run evals -- --mode scripted --k 3 --label v4-scripted
 ```
 
 Check that every evidence file a product cites exists in a clone of the Week 2 repository at the cited commit:
@@ -98,7 +98,7 @@ npm run check-registries -- --week2 ../Week-2_The-Verified-Delivery-Harness
 | `src/sandbox/services.ts` | Mail, calendar and a Factory contract v1 stand-in |
 | `src/sim/market.ts`, `src/sim/owner.ts` | The simulated market and owner |
 | `src/report.ts`, `src/cli/` | RESULTS.md, the command-line entry points |
-| `market/` | 32 simulated prospect teams and the owner's script |
+| `market/` | 33 simulated prospect teams and the owner's script |
 | `evals/` | Eval cases (from rules, the market and planned scenarios), checks, runner, results |
 | `test/` | Tests |
 | `traces/`, `memory/` | Exported runs: every step; memory at the end of each simulated week |

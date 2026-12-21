@@ -20,7 +20,7 @@ Book a call (weekdays 10:00 to 16:00 only, rule R15; one per team); hand a team 
 - Every discount request, whether or not the percentage is one the owner pre-approved (R4).
 - Every pilot order to a delivery channel (R11).
 
-If the owner is away (simulated days 12 and 13), these wait; there is no stand-in (owner entry, `approvals.stand_in`).
+If the owner is away (simulated days 12 and 13), these wait; there is no stand-in (owner entry, `approvals.stand_in`). When the owner decides a discount request, a message queued in the same step for the same team ("I've asked the owner...") is withdrawn as out of date rather than sent after the answer (F13); the system sends the owner's answer instead.
 
 ## Never
 
