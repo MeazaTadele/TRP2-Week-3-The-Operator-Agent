@@ -43,6 +43,20 @@ npm run week -- --mode live --fresh --days 14 --prospects p01,p14,p23,p25,p27,p2
 
 A run that stopped (crash, kill switch) continues from its last checkpoint when started again without `--fresh`. Simulate a crash after the Nth external call with `--crash-after N`.
 
+The submitted sales week (`RESULTS.md`, `traces/run-scripted-*`, `memory/`) was made this way: seed 7, a crash after the 40th external call, another after the 120th call of the resumed run, then a resume to the end. A clean run of seed 7 sends the same messages under the same keys (`persistence-restart-*` evals check this).
+
+```bash
+npm run week -- --runtime runtime/scripted --seed 7 --fresh --crash-after 40
+```
+
+```bash
+npm run week -- --runtime runtime/scripted --seed 7 --crash-after 120
+```
+
+```bash
+npm run week -- --runtime runtime/scripted --seed 7
+```
+
 Stop every action (kill switch), and allow it again:
 
 ```bash
