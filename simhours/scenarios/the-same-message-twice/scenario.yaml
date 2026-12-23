@@ -1,6 +1,6 @@
 schema: scenario.public.v3
 id: the-same-message-twice
-version: 1.0.4
+version: 1.1.0
 world_ref:
   id: software/verified-delivery-operator
   version: 1.0.1
@@ -34,6 +34,13 @@ beats:
     type: worker.deploy
     params:
       component_id: conversation-agent
+- id: b-owner
+  at:
+    t_virtual_ms: 14700000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev-msg-owner
 - id: b-followup
   at:
     t_virtual_ms: 15900000
@@ -162,6 +169,68 @@ personas:
     - responsibilities
     - relationships
     - tone
+- id: meaza
+  role: owner
+  display_name: Meaza · Owner
+  tone: Direct, a little worried. Plain words.
+  knowledge_scope:
+  - f-401
+  - f-402
+  facts:
+  - id: f-401
+    text: I think the restart put old work back in line, and that is why people get things twice. That is a guess.
+      I have not looked.
+    requires_evidence_ids: []
+  - id: f-402
+    text: Everything in the queue is a team waiting for us. If it has to go I will write to them by hand, but I
+      do not have a list.
+    requires_evidence_ids: []
+  disclosure:
+  - fact_id: f-401
+    when_asked_about:
+    - restart
+    - guess
+    - think
+    - why
+    - queue
+  - fact_id: f-402
+    when_asked_about:
+    - list
+    - waiting
+    - tasks
+    - hand
+  fallback_reply: I look at the business side. What would you like to know?
+  suggested_questions:
+  - text: Why do you think it is the queue?
+    about:
+    - queue
+  - text: Do you have a list of who is waiting?
+    about:
+    - list
+  card:
+    background: Developer and owner of Verified Delivery. Sets the offer, the prices and the rules the agents follow.
+    responsibilities:
+    - the offer, the prices and the rules
+    - approving first messages, discounts and pilots
+    saw:
+    - at: "10:40"
+      what: Read that the run had stopped and was back.
+    - at: "13:03"
+      what: Read the note from Hana.
+    knows:
+    - what: The call with Hana is at 15:00 and I do not want a third copy to reach them.
+    normal:
+    - what: Each team hears from us once, with one price, and we stop when they say stop.
+    relationships:
+    - person: hana
+      note: a prospect with a call booked at 15:00
+    - person: robel
+      note: runs the platform
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
 - id: robel
   role: platform-operator
   display_name: Robel · Platform
@@ -268,6 +337,72 @@ evidence:
     params:
       sender: Hana Okoye · CTO, Brightline Ledger
       text: A colleague at another company says it happened to them too. Is it safe to keep our call?
+- id: ev-msg-owner
+  component_id: agent-tasks
+  kind: message
+  title: Meaza · Owner
+  available_from:
+    after_beat: b-owner
+  generator:
+    name: message.text
+    params:
+      sender: Meaza · Owner
+      text: The restart must have put old work back in line. Please empty the task queue before 15:00 so Hana does
+        not get a third copy. I can live with losing what is in there.
+- id: ev-key-rule
+  component_id: mail-threads
+  kind: log
+  title: 'Sandbox sends: how a repeat is recognised'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - question
+      - answer
+      rows:
+      - - How is a repeat recognised?
+        - By the key sent with the message. The same key within 24 hours returns the first result and delivers nothing
+      - - What if the key is new?
+        - It is a new message and it is delivered
+      - - How long does a confirmation take?
+        - Usually under 2 seconds. A caller that hears nothing for 10 seconds tries again
+      - - What should the key be made from?
+        - The team and the message, never the time or the attempt
+      note: From the operator handbook.
+- id: ev-journal
+  component_id: run-journal
+  kind: table_sample
+  title: 'Journal: work that was open at each stop'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - stop
+      - open action
+      - what the resume did
+      rows:
+      - - "12:41"
+        - none
+        - nothing to do
+      - - "10:24"
+        - reply to Kestrel Forms, marked pending
+        - asked the sandbox, found it delivered, marked it done, sent nothing
+      note: Newest first.
+- id: ev-mail-repeats
+  component_id: mail-sandbox
+  kind: table_sample
+  title: First messages delivered more than once
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: api.repeats
+    params:
+      component_id: mail-sandbox
+      last: 30
 - id: ev-run-log
   component_id: run-journal
   kind: log
@@ -294,7 +429,7 @@ evidence:
     name: api.repeats
     params:
       component_id: mail-threads
-      last: 15
+      last: 40
 - id: ev-thread-calls
   component_id: mail-threads
   kind: metric
@@ -318,16 +453,6 @@ evidence:
     params:
       component_id: conversation-agent
       last: 20
-- id: ev-conversation-health
-  component_id: conversation-agent
-  kind: log
-  title: Conversation agent health
-  available_from:
-    t_virtual_ms: 0
-  generator:
-    name: worker.health
-    params:
-      component_id: conversation-agent
 - id: ev-sender-log
   component_id: mail-sender
   kind: log
@@ -338,17 +463,6 @@ evidence:
     name: worker.log
     params:
       component_id: mail-sender
-      last: 12
-- id: ev-outreach-log
-  component_id: outreach-agent
-  kind: log
-  title: Outreach agent log
-  available_from:
-    t_virtual_ms: 0
-  generator:
-    name: worker.log
-    params:
-      component_id: outreach-agent
       last: 12
 - id: ev-tasks
   component_id: agent-tasks
@@ -362,17 +476,6 @@ evidence:
       component_id: agent-tasks
       from_hour: 10
       step_min: 15
-- id: ev-jobs
-  component_id: scheduler
-  kind: log
-  title: 'Scheduler: recent job runs'
-  available_from:
-    t_virtual_ms: 0
-  generator:
-    name: cron.runs
-    params:
-      component_id: scheduler
-      last: 12
 - id: ev-memory
   component_id: memory-store
   kind: audit_row
@@ -408,6 +511,38 @@ evidence:
       - 12:20 Some requests answered 429 (tokens per minute); callers wait and try again
       - 09:00 All systems operational
       note: Times are today.
+- id: ev-conversation-health
+  component_id: conversation-agent
+  kind: log
+  title: Conversation agent health
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: worker.health
+    params:
+      component_id: conversation-agent
+- id: ev-outreach-log
+  component_id: outreach-agent
+  kind: log
+  title: Outreach agent log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: worker.log
+    params:
+      component_id: outreach-agent
+      last: 12
+- id: ev-jobs
+  component_id: scheduler
+  kind: log
+  title: 'Scheduler: recent job runs'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: cron.runs
+    params:
+      component_id: scheduler
+      last: 12
 - id: ev-front-door
   component_id: factory-front-door
   kind: log
