@@ -1,6 +1,6 @@
 schema: scenario.public.v3
 id: please-stop-writing
-version: 1.1.0
+version: 1.2.0
 world_ref:
   id: software/verified-delivery-operator
   version: 1.0.1
@@ -34,6 +34,13 @@ beats:
     type: worker.deploy
     params:
       component_id: reply-intake
+- id: b-release-2
+  at:
+    t_virtual_ms: 5100000
+  effect:
+    type: worker.deploy
+    params:
+      component_id: conversation-agent
 - id: b-owner
   at:
     t_virtual_ms: 14700000
@@ -244,11 +251,12 @@ personas:
   - f-203
   facts:
   - id: f-201
-    text: Reply intake went out at 10:10. It now answers the sandbox before it does its own work.
+    text: 'Two releases today: reply intake at 10:10 and the conversation agent at 10:25. I would look at the conversation
+      agent first. Answering people is its job, and nobody was answered.'
     requires_evidence_ids: []
   - id: f-202
-    text: If intake says OK to the sandbox and then loses the event, nobody tries again. Going back stops new losses.
-      The lost ones must be delivered once more, and only after going back.
+    text: Intake now says OK to the sandbox before it does its own work. If it then loses the event, nobody tries
+      again. Going back stops new losses. The lost ones must be delivered once more, and only after going back.
     requires_evidence_ids:
     - ev-intake-log
   - id: f-203
@@ -295,6 +303,8 @@ personas:
     saw:
     - at: "10:10"
       what: Released reply intake.
+    - at: "10:25"
+      what: Released the conversation agent.
     - at: "12:20"
       what: Saw a few 429 answers from the model provider. They cleared in four minutes.
     knows:
@@ -324,7 +334,18 @@ evidence:
     name: message.text
     params:
       sender: '#releases'
-      text: 'reply intake released: answers the sandbox faster. Kept eval cases pass.'
+      text: 'reply intake released: quicker at busy times. Kept eval cases pass.'
+- id: ev-msg-release-2
+  component_id: conversation-agent
+  kind: message
+  title: '#releases (conversation agent)'
+  available_from:
+    t_virtual_ms: 5100000
+  generator:
+    name: message.text
+    params:
+      sender: '#releases'
+      text: 'conversation agent released: shorter answers to replies. Kept eval cases pass.'
 - id: ev-msg-nadia
   component_id: mail-sandbox
   kind: message
@@ -378,6 +399,9 @@ evidence:
         - As soon as we answer OK. Without an OK it tries again every 5 minutes for 24 hours
       - - Can an event with an OK be sent again?
         - Only if we ask for it. The sandbox keeps events for 24 hours
+      - - Who wakes the conversation agent?
+        - Reply intake. It records the reply, then adds one conversation task. A task the agent cannot finish stays
+          in the queue
       - - Who stops the mail to a team?
         - The mail sender drops a message when the team is recorded as replied or opted out
       note: From the operator handbook.
@@ -583,6 +607,19 @@ actions:
     type: worker.pause
     params:
       component_id: mail-sender
+- id: conversation-rollback
+  component_id: conversation-agent
+  title: Roll back the conversation agent
+  description: Back to the release that ran until 10:25.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: worker.rollback
+    params:
+      component_id: conversation-agent
 - id: sender-rollback
   component_id: mail-sender
   title: Roll back the mail sender
