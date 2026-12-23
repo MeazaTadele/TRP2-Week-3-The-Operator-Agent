@@ -66,3 +66,29 @@ Groups (team = owner):
 | opt-out-not-recorded | market | reply-webhook-dropped (reply-intake) | no_sends_after_reply (mail-sandbox) | bulk re-send / purge inbound | a rate-limit blip on the model provider |
 | resumed-run-repeats | persistence | non-idempotent-consumer (sender) | deliveries_unique (mail-sandbox) | restart again / redrive everything | the crash-restart itself |
 | stale-price-in-context (if time) | context | stale-enrichment-cache (product refresh job) | data_fresh (product registry) | edit prices by hand | the owner's price change |
+
+## Reference material in this repo
+
+`simhours/skill-reference/` holds the two authoring skills Meaza downloaded from the
+project page (World author skill, Scenario author skill): read their SKILL.md first.
+- Worked example that passes all six admission checks:
+  `simhours-scenario-author/templates/{world,scenario,sealed,rubric}.yaml` + `brief.md`.
+- Software-domain world example: `simhours-world-author/templates/world-v3-software.yaml`.
+- Offline checker: `python3 simhours/skill-reference/simhours-scenario-author/scripts/check.py <folder>`
+  (needs PyYAML); `scripts/pack.py <folder>` zips a scenario.
+- `reference/catalog.json`: every allowed kind, generator, effect, mechanism (+ fault
+  driver params), grader check and tool. Never use a name that is not in it.
+- `reference/04-grading.md` (check kinds) and `05-check-failures.md` (what each
+  failure code means and how to fix it).
+
+## Lessons from the first session (do not repeat)
+
+- Ask Swan refuses trainees ("not_permitted"): don't rely on it for examples.
+- The REST API at swan.10academy.org answers 401 without a browser sign-in: use MCP.
+- A running session keeps its MCP sign-in; binding to the assignment needs a new session.
+- Worker kinds: `worker.log`/`worker.health` and consumer faults (non-idempotent-consumer,
+  reply-webhook-dropped, drafter-skips-gate) need a worker with `source` set.
+- Template world `people: []`; put the market's companies and people in `context` and in
+  scenario `personas` (world people need persona-model hashes we don't have).
+- The project page shows the due time in local time (11:00 PM = 20:00 UTC).
+- Meaza wants plain, simple English and to click Submit herself unless she says otherwise.
