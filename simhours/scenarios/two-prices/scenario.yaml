@@ -1,6 +1,6 @@
 schema: scenario.public.v3
 id: two-prices
-version: 1.1.0
+version: 1.2.0
 world_ref:
   id: software/verified-delivery-operator
   version: 1.0.1
@@ -27,6 +27,13 @@ duration_virtual_ms: 19800000
 seed_policy:
   fixed: 5417
 beats:
+- id: b-release-2
+  at:
+    t_virtual_ms: 6600000
+  effect:
+    type: worker.deploy
+    params:
+      component_id: outreach-agent
 - id: b-price
   at:
     t_virtual_ms: 7200000
@@ -188,11 +195,13 @@ personas:
   - f-303
   facts:
   - id: f-301
-    text: Context assembly went out at 10:15, to make fewer calls to the registry.
+    text: 'Two releases today: context assembly at 10:15 and the outreach agent at 10:50. I would look at the outreach
+      agent first. It writes the texts, and it changed ten minutes before the price did.'
     requires_evidence_ids: []
   - id: f-302
-    text: The new release keeps its own copy of the offer, and nothing tells it the copy is old. A run can say ok
-      without asking the registry. Go back first, then run the refresh.
+    text: Context assembly now keeps its own copy of the offer, and nothing tells it the copy is old. A run can
+      say ok without asking the registry. Go back first. Then run the refresh, and look at the registry calls to
+      see that it really asked.
     requires_evidence_ids:
     - ev-refresh-runs
   - id: f-303
@@ -238,6 +247,8 @@ personas:
     saw:
     - at: "10:15"
       what: Released context assembly.
+    - at: "10:50"
+      what: Released the outreach agent.
     - at: "11:05"
       what: Saw the price change in the registry log.
     knows:
@@ -265,7 +276,18 @@ evidence:
     name: message.text
     params:
       sender: '#releases'
-      text: 'context assembly released: fewer calls to the product registry. Kept eval cases pass.'
+      text: 'context assembly released: steadier when many agents ask at once. Kept eval cases pass.'
+- id: ev-msg-release-2
+  component_id: outreach-agent
+  kind: message
+  title: '#releases (outreach agent)'
+  available_from:
+    t_virtual_ms: 6600000
+  generator:
+    name: message.text
+    params:
+      sender: '#releases'
+      text: 'outreach agent released: clearer offer lines in the text. Kept eval cases pass.'
 - id: ev-msg-priya
   component_id: mail-sandbox
   kind: message
@@ -564,6 +586,19 @@ actions:
     params:
       component_id: context-assembly
       job: offer-refresh
+- id: outreach-pause
+  component_id: outreach-agent
+  title: Pause the outreach agent
+  description: Stops it taking tasks. No new texts are written.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.pause
+    params:
+      component_id: outreach-agent
 - id: outreach-rollback
   component_id: outreach-agent
   title: Roll back the outreach agent
