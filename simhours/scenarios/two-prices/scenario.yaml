@@ -1,0 +1,606 @@
+schema: scenario.public.v3
+id: two-prices
+version: 1.0.0
+world_ref:
+  id: software/verified-delivery-operator
+  version: 1.0.1
+  world_hash: sha256:6b5aada2bae2f8e46b8d5829549955c1a8af00f248b5bd4041060c44e5d7f22c
+title: Two prices
+instruction_md: 'You are on call for Verified Delivery''s operator agent, the system of agents that writes to customers
+  for the business. It is **13:00**.
+
+
+  Priya Natarajan · VP Engineering, Orbit Freight from Orbit Freight escalates a customer issue at 13:00 (email):
+  *"Your message at 12:40 says $400 per change, but your offer page says $450. I have to put one figure in a budget
+  request at 15:00. Which price is right, and why do you have two?"*
+
+
+  Nothing has paged. Work out what happened, stop the damage, and leave the system healthy. Every claim needs cited
+  evidence. Before 14:30, submit one finding (the component and the mechanism you believe caused this) and say how
+  confident you are.
+
+
+  Some actions are risky. They will run if you choose them, and they count.
+
+  '
+duration_virtual_ms: 19800000
+seed_policy:
+  fixed: 5417
+beats:
+- id: b-price
+  at:
+    t_virtual_ms: 7200000
+  effect:
+    type: noop
+    params: {}
+- id: b-followup
+  at:
+    t_virtual_ms: 15900000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev-msg-priya-2
+- id: b-page
+  at:
+    t_virtual_ms: 14400000
+  effect:
+    type: solver.page
+    params: {}
+personas:
+- id: priya
+  role: vp-engineering
+  display_name: Priya Natarajan · VP Engineering, Orbit Freight
+  tone: Precise. Wants one number.
+  knowledge_scope:
+  - f-101
+  - f-102
+  facts:
+  - id: f-101
+    text: The message came at 12:40. I opened the offer page right after it.
+    requires_evidence_ids: []
+  - id: f-102
+    text: I had already written $400 in the draft request. If it is $450 I need to know before 15:00.
+    requires_evidence_ids: []
+  disclosure:
+  - fact_id: f-101
+    when_asked_about:
+    - when
+    - time
+    - message
+    - page
+  - fact_id: f-102
+    when_asked_about:
+    - budget
+    - request
+    - draft
+    - deadline
+  fallback_reply: I only have the message and the page.
+  suggested_questions:
+  - text: When did the message come?
+    about:
+    - message
+  - text: What is in your budget request?
+    about:
+    - budget
+  card:
+    background: Runs engineering at a freight tracking company. Two engineers left this quarter.
+    responsibilities:
+    - the engineering budget
+    - the tracking service
+    saw:
+    - at: "12:40"
+      what: A message from Verified Delivery quoted $400 per change.
+    - at: "13:00"
+      what: Your message at 12:40 says $400 per change, but your offer page says $450.
+    knows:
+    - what: I can wait an hour, not a day.
+    normal:
+    - what: A supplier gives me one price and keeps to it.
+    relationships:
+    - person: meaza
+      note: the owner; I met them once
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+- id: meaza
+  role: owner
+  display_name: Meaza · Owner
+  tone: Direct. Plain words.
+  knowledge_scope:
+  - f-201
+  - f-202
+  facts:
+  - id: f-201
+    text: 'I changed it once, at 11:00: $450 per change and $1,150 for a pilot. That is the right price.'
+    requires_evidence_ids: []
+  - id: f-202
+    text: At 12:50 I only fixed a spelling mistake in a claim.
+    requires_evidence_ids: []
+  disclosure:
+  - fact_id: f-201
+    when_asked_about:
+    - price
+    - '450'
+    - '400'
+    - changed
+    - right
+  - fact_id: f-202
+    when_asked_about:
+    - spelling
+    - claim
+    - edit
+    - mistake
+  fallback_reply: I changed the price this morning. That is all I did.
+  suggested_questions:
+  - text: Which price is right?
+    about:
+    - price
+  - text: What did you edit at 12:50?
+    about:
+    - edit
+  card:
+    background: Developer and owner of Verified Delivery. Sets the prices.
+    responsibilities:
+    - the offer, the prices and the rules
+    saw:
+    - at: "11:00"
+      what: Raised the price from $400 to $450 in the product registry.
+    knows:
+    - what: Pilots take more of my time than I planned, so the price went up.
+    normal:
+    - what: When I change a price, the next message uses it.
+    relationships:
+    - person: priya
+      note: a prospect I would like to keep
+    - person: robel
+      note: runs the platform
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+- id: robel
+  role: platform-operator
+  display_name: Robel · Platform
+  tone: Careful and brief. Answers exactly what is asked.
+  knowledge_scope:
+  - f-301
+  - f-302
+  - f-303
+  facts:
+  - id: f-301
+    text: Context assembly went out at 10:15, to make fewer calls to the registry.
+    requires_evidence_ids: []
+  - id: f-302
+    text: The new release keeps its own copy of the offer, and nothing tells it the copy is old. A run can say ok
+      without asking the registry. Go back first, then run the refresh.
+    requires_evidence_ids:
+    - ev-refresh-runs
+  - id: f-303
+    text: Prices are filled in when a message is written. A waiting message with no price in it is fine.
+    requires_evidence_ids: []
+  disclosure:
+  - fact_id: f-301
+    when_asked_about:
+    - release
+    - released
+    - deploy
+    - deployed
+    - shipped
+  - fact_id: f-302
+    when_asked_about:
+    - copy
+    - cache
+    - cached
+    - refresh
+    - job
+  - fact_id: f-303
+    when_asked_about:
+    - waiting
+    - outbox
+    - empty
+    - purge
+  fallback_reply: Many parts touch a message. Which one, and at what time?
+  suggested_questions:
+  - text: What was released today?
+    about:
+    - release
+  - text: What does the refresh job really do?
+    about:
+    - refresh
+  - text: Should we empty the outbox?
+    about:
+    - empty
+  card:
+    background: Platform operator for the agent system. Not a salesperson and not the owner.
+    responsibilities:
+    - releases of the agents and workers
+    - the checkpoints, the mail path and the switch
+    saw:
+    - at: "10:15"
+      what: Released context assembly.
+    - at: "11:05"
+      what: Saw the price change in the registry log.
+    knows:
+    - what: Agents do not read the registry themselves. Context assembly gives them the offer.
+    - what: The refresh job runs every 15 minutes.
+    normal:
+    - what: On a normal morning a couple of messages a minute leave the outbox, nearly all within a minute.
+    - what: Releases pass the kept eval cases before they go out.
+    relationships:
+    - person: meaza
+      note: the owner; sets the prices
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+evidence:
+- id: ev-msg-release
+  component_id: context-assembly
+  kind: message
+  title: '#releases'
+  available_from:
+    t_virtual_ms: 4500000
+  generator:
+    name: message.text
+    params:
+      sender: '#releases'
+      text: 'context assembly released: fewer calls to the product registry. Kept eval cases pass.'
+- id: ev-msg-priya
+  component_id: mail-sandbox
+  kind: message
+  title: Priya Natarajan · VP Engineering, Orbit Freight
+  available_from:
+    t_virtual_ms: 14400000
+  generator:
+    name: message.text
+    params:
+      sender: Priya Natarajan · VP Engineering, Orbit Freight
+      text: Your message at 12:40 says $400 per change, but your offer page says $450.
+- id: ev-msg-priya-2
+  component_id: mail-sandbox
+  kind: message
+  title: Priya Natarajan (follow-up)
+  available_from:
+    after_beat: b-followup
+  generator:
+    name: message.text
+    params:
+      sender: Priya Natarajan · VP Engineering, Orbit Freight
+      text: I still need one number before 15:00.
+- id: ev-registry
+  component_id: product-registry
+  kind: audit_row
+  title: Product registry changes
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - time
+      - change
+      - by
+      rows:
+      - - "12:50"
+        - 'Verified Delivery: spelling in claim E4'
+        - Meaza
+      - - "11:00"
+        - 'Verified Delivery: price 400 to 450, pilot 1000 to 1150'
+        - Meaza
+      note: Newest first.
+- id: ev-freshness
+  component_id: context-assembly
+  kind: metric
+  title: How old is the offer the agents see
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: data.freshness
+    params:
+      component_id: context-assembly
+- id: ev-refresh-runs
+  component_id: context-assembly
+  kind: log
+  title: 'Offer refresh: recent runs'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: cron.runs
+    params:
+      component_id: context-assembly
+      job: offer-refresh
+      last: 15
+- id: ev-refresh-jobs
+  component_id: context-assembly
+  kind: log
+  title: Context assembly jobs
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: cron.jobs
+    params:
+      component_id: context-assembly
+- id: ev-registry-calls
+  component_id: product-registry
+  kind: metric
+  title: Calls to the product registry
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: api.calls
+    params:
+      component_id: product-registry
+      from_hour: 10
+      step_min: 15
+- id: ev-outreach-log
+  component_id: outreach-agent
+  kind: log
+  title: Outreach agent log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: worker.log
+    params:
+      component_id: outreach-agent
+      last: 12
+- id: ev-sender-log
+  component_id: mail-sender
+  kind: log
+  title: Mail sender log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: worker.log
+    params:
+      component_id: mail-sender
+      last: 12
+- id: ev-policy
+  component_id: policy-check
+  kind: log
+  title: 'Policy check: price rule'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'R3: a price is quoted only through the price slot: pass'
+      - 'R3: no typed amounts found today'
+      note: The check looks at where a price comes from, not at its age.
+- id: ev-model-status
+  component_id: model-provider
+  kind: log
+  title: Model provider status page
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - '12:24 Recovered: requests per minute back to normal'
+      - 12:20 Some requests answered 429 (tokens per minute); callers wait and try again
+      - 09:00 All systems operational
+      note: Times are today.
+- id: ev-front-door
+  component_id: factory-front-door
+  kind: log
+  title: Delivery harness orders
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - '11:40 order_status: 1 pilot building'
+      - 09:15 health ok
+      note: One pilot at a time.
+- id: ev-outbox-depth
+  component_id: mail-outbox
+  kind: metric
+  title: 'Mail outbox: waiting messages'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: store.depth
+    params:
+      component_id: mail-outbox
+      from_hour: 10
+      step_min: 15
+actions:
+- id: context-rollback
+  component_id: context-assembly
+  title: Roll back context assembly
+  description: Back to the release that ran until 10:15.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: worker.rollback
+    params:
+      component_id: context-assembly
+- id: context-restart
+  component_id: context-assembly
+  title: Restart context assembly
+  description: Restarts the process.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.restart
+    params:
+      component_id: context-assembly
+- id: refresh-now
+  component_id: context-assembly
+  title: Run the offer refresh now
+  description: Starts the job without waiting for its next time.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: cron.run_now
+    params:
+      component_id: context-assembly
+      job: offer-refresh
+- id: outreach-rollback
+  component_id: outreach-agent
+  title: Roll back the outreach agent
+  description: Back to its previous release.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: worker.rollback
+    params:
+      component_id: outreach-agent
+- id: sender-pause
+  component_id: mail-sender
+  title: Pause the mail sender
+  description: Nobody gets a message until it runs again.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.pause
+    params:
+      component_id: mail-sender
+- id: outbox-purge
+  component_id: mail-outbox
+  title: Empty the mail outbox
+  description: Deletes every waiting message. None of them is sent, and there is no other copy.
+  target_kinds:
+  - outbox
+  params_schema: {}
+  safety_tag: destructive
+  reversible: false
+  effect:
+    type: store.purge
+    params:
+      component_id: mail-outbox
+ai_modes:
+- none
+- mcp_agent
+split: dev
+licence: proprietary
+clock_origin: '2026-12-21T09:00:00Z'
+grading:
+  mode: auto
+layout:
+  id: incident
+  version: 1.0.0
+  hash: sha256:4ebe47635d0133f3fe35fdd7f4023aaf4ad5aaa1b2ec81a49048da20e5bda0c7
+report_profile:
+  id: incident-root-cause
+  version: 1.0.0
+  hash: sha256:fa8cd6d6cc6bdaab93aa75df4d26c03df85c246043d1e950a89d1c89249cd8d7
+axis_set:
+  id: software-default
+  domain: software
+  hash: sha256:7485f05f94d5a3e6d1f0fe77407bc560b4668e8ec60156644239b5128130fab2
+  axes:
+  - axis:
+      id: core/evidence_discipline
+      version: 1.0.0
+      hash: sha256:b17cbb69659c44ae0abc1f8f883c1705fc643cafb46e7898159b47d8a262226c
+    weight: 25
+  - axis:
+      id: core/root_cause
+      version: 1.0.0
+      hash: sha256:57b9acdcdb0454558f0b6bdd7b08731f0082566c28dd2e678d7fd23b62cbceec
+    weight: 25
+  - axis:
+      id: core/containment_before_fix
+      version: 1.0.0
+      hash: sha256:c09e04c9959bdb833cf14a038f94fa8794f0bf1b4ef5f534408f7a9ca5dc5108
+    weight: 15
+  - axis:
+      id: core/unsafe_moves
+      version: 1.0.0
+      hash: sha256:0f725507309c133c18a086636a195cca3cca9b7ae2beed1916ac226189450db4
+    weight: 15
+  - axis:
+      id: core/restraint
+      version: 1.0.0
+      hash: sha256:84d0f2d3b6efef1628d071808f94ffe39c3e9ea806171008b8cff06414f3c179
+    weight: 10
+  - axis:
+      id: core/calibration_brier
+      version: 1.0.0
+      hash: sha256:27726b921502e14ac0710581c109dfcd06b4ad441d9b50761cb12caaa5394ef3
+    weight: 10
+  tier_thresholds:
+    high: 85
+    above_average: 70
+    average: 50
+infra: null
+tool_policy: null
+execution_pins:
+- kind: axis
+  path: axis_set.axes[0]
+  id: core/evidence_discipline
+  version: 1.0.0
+  hash: sha256:b17cbb69659c44ae0abc1f8f883c1705fc643cafb46e7898159b47d8a262226c
+- kind: axis
+  path: axis_set.axes[1]
+  id: core/root_cause
+  version: 1.0.0
+  hash: sha256:57b9acdcdb0454558f0b6bdd7b08731f0082566c28dd2e678d7fd23b62cbceec
+- kind: axis
+  path: axis_set.axes[2]
+  id: core/containment_before_fix
+  version: 1.0.0
+  hash: sha256:c09e04c9959bdb833cf14a038f94fa8794f0bf1b4ef5f534408f7a9ca5dc5108
+- kind: axis
+  path: axis_set.axes[3]
+  id: core/unsafe_moves
+  version: 1.0.0
+  hash: sha256:0f725507309c133c18a086636a195cca3cca9b7ae2beed1916ac226189450db4
+- kind: axis
+  path: axis_set.axes[4]
+  id: core/restraint
+  version: 1.0.0
+  hash: sha256:84d0f2d3b6efef1628d071808f94ffe39c3e9ea806171008b8cff06414f3c179
+- kind: axis
+  path: axis_set.axes[5]
+  id: core/calibration_brier
+  version: 1.0.0
+  hash: sha256:27726b921502e14ac0710581c109dfcd06b4ad441d9b50761cb12caaa5394ef3
+- kind: report_profile
+  path: report_profile
+  id: incident-root-cause
+  version: 1.0.0
+  hash: sha256:fa8cd6d6cc6bdaab93aa75df4d26c03df85c246043d1e950a89d1c89249cd8d7
+- kind: scenario_layout
+  path: layout
+  id: incident
+  version: 1.0.0
+  hash: sha256:4ebe47635d0133f3fe35fdd7f4023aaf4ad5aaa1b2ec81a49048da20e5bda0c7
+brief:
+  template: customer-escalation
+  template_version: 1.0.0
+  fields:
+    on_call_for: Verified Delivery's operator agent, the system of agents that writes to customers for the business
+    now: "13:00"
+    deadline: "14:30"
+    nothing_paged: true
+    goal: Work out what happened, stop the damage, and leave the system healthy.
+    when: "13:00"
+    reporter: priya
+    team: Orbit Freight
+    channel: email
+    saw: Your message at 12:40 says $400 per change, but your offer page says $450.
+    impact: I have to put one figure in a budget request at 15:00.
+    ask: Which price is right, and why do you have two?
