@@ -37,6 +37,6 @@
   ],
   "lineage": [
     { "version": 1, "at": "2026-12-21", "by": "meaza", "why": "First owner entry for the Week 3 sales week (draft: Meaza to confirm the goal, the rules and the voice)." },
-    { "version": 2, "at": "2026-12-25", "by": "meaza", "why": "R3: a typed amount is refused and redrafted with the slot instead of waiting for approval (interim scenario Two prices, eval interim-context-old-price-in-text; draft: Meaza to confirm)." }
+    { "version": 2, "at": "2026-12-25", "by": "meaza", "why": "R3: a typed amount is refused and redrafted with the slot instead of waiting for approval (interim scenario Two prices, eval interim-context-old-price-in-text; confirmed by Meaza on 25 Dec 2026)." }
   ]
 }
