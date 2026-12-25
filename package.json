@@ -16,6 +16,7 @@
     "report": "node src/cli/report.ts",
     "evals": "node --env-file-if-exists=.env evals/run.ts",
     "test": "node --test test/*.test.ts",
-    "export": "node src/cli/export.ts"
+    "export": "node src/cli/export.ts",
+    "relay": "node --env-file-if-exists=.env src/cli/relay.ts"
   }
 }
