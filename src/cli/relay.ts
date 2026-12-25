@@ -4,6 +4,8 @@ import { join } from "node:path";
 
 import { startRelay } from "../simhours/relay.ts";
 import { makeOperator } from "../simhours/operator.ts";
+import { openWorld } from "../simhours/world.ts";
+import { WorldSession } from "../simhours/session.ts";
 
 const key = process.env.SIMHOURS_RELAY_KEY;
 if (!key) {
@@ -12,6 +14,48 @@ if (!key) {
 }
 const url = process.env.SIMHOURS_RELAY_URL ?? "https://simhours.10academy.org/api/mcp/relay";
 const dir = process.env.SIMHOURS_DIR ?? join("runtime", "simhours");
-const operator = makeOperator({ dir });
+// One WorldSession per run: the agents work the world through its MCP door (src/simhours/session.ts).
+const live = new Map<string, WorldSession>();
+const sessionOf = (s: { run_id: string; start: Record<string, unknown> }) => {
+  let w = live.get(s.run_id);
+  if (!w) {
+    w = WorldSession.load(dir, s.run_id, s.start);
+    if (w) live.set(s.run_id, w);
+  }
+  return w;
+};
+const operator = makeOperator({
+  dir,
+  onSession: (s) => {
+    const world = (s.start.world ?? {}) as Record<string, unknown>;
+    const file = join(dir, "sessions", `${s.run_id.replace(/[^a-zA-Z0-9_-]/g, "_")}.world-tools.json`);
+    openWorld(world, file)
+      .then((c) => console.log(c ? `world: tools saved to ${file}` : "world: no https address (a contract check)"))
+      .catch((e) => console.log(`world: could not open (${String(e).slice(0, 200)})`));
+    // Read the owner's registries and ask the owner's people now, before the first event.
+    sessionOf(s)?.begin().then(() => console.log(`session ${s.run_id}: brief, rules and owner answers read`)).catch((e) => console.log(`session begin failed: ${String(e).slice(0, 200)}`));
+  },
+  onEvent: async (s, event) => {
+    const w = sessionOf(s);
+    if (!w) return { acted: false, note: "no world (contract check)" };
+    const r = await w.handle(event);
+    console.log(`event ${String(event.event_id)} ${String(event.kind)}: ${String(r.note ?? "").slice(0, 200)}`);
+    return r;
+  },
+  onStop: (s, args) => {
+    sessionOf(s)?.stop(String(args.stop_id ?? ""), String(args.reason ?? ""));
+    console.log(`session ${s.run_id}: STOPPED (${String(args.reason ?? "")})`);
+  },
+  // A webhook (an approval decided, a reply) is an event like any other for the run's session.
+  onWebhook: (item) => {
+    console.log(`webhook for run ${String(item.run_id)}: ${JSON.stringify(item).slice(0, 400)}`);
+    const run = String(item.run_id ?? "");
+    const w = live.get(run) ?? [...live.values()].at(-1);
+    const body = (item.args ?? item.delivery ?? {}) as Record<string, unknown>;
+    const data = (body.data ?? body.payload ?? body) as Record<string, unknown>;
+    w?.handle({ event_id: `webhook-${String(body.id ?? body.webhook_id ?? item.message_id)}`, kind: String(body.type ?? body.kind ?? "webhook"), payload: data, virtual_now: body.virtual_now ?? w.s.virtual_now })
+      .catch((e) => console.log(`webhook handling failed: ${String(e).slice(0, 200)}`));
+  },
+});
 startRelay({ url, key, dir, handle: operator.handle, pollers: 2 });
 console.log(`relay: connected loop started (${url}); data in ${dir}`);

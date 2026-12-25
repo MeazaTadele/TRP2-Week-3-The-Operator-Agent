@@ -18,7 +18,7 @@ export const AGENT = { name: "w3-operator", version: "0.2.0" };
 // message_id, run_id, kind, sent_at, deadline, deadline_ms, delivery and tool on an item).
 // Trying shapes against Check contract (the contract page is not readable from here).
 const STATUS_SHAPE = (s: { stopped: boolean } | undefined): Obj => ({ state: !s ? "idle" : s.stopped ? "stopped" : "running" });
-const DELIVER_SHAPE = (r: Obj): Obj => ({ event_id: String(r.event_id ?? ""), status: r.acted === false ? "deferred" : "handled", ...(r.duplicate ? { summary: "already handled (same event_id)" } : {}) });
+const DELIVER_SHAPE = (r: Obj): Obj => ({ event_id: String(r.event_id ?? ""), status: r.acted === false ? "deferred" : "handled", ...(r.duplicate ? { summary: "already handled (same event_id)" } : r.note ? { summary: String(r.note).slice(0, 2000) } : {}) });
 
 export function toolOf(item: Item): string | undefined {
   const call = obj(item.call) ?? obj(item.request) ?? obj(item.payload) ?? obj(item.delivery);
@@ -33,7 +33,7 @@ export function argsOf(item: Item): Obj {
 
 type Session = { run_id: string; started_at: string; stopped: boolean; events_seen: string[]; start: Obj };
 
-export function makeOperator(o: { dir: string; onSession?: (s: Session) => void; onEvent?: (s: Session, event: Obj) => Promise<Obj | void> }) {
+export function makeOperator(o: { dir: string; onSession?: (s: Session) => void; onEvent?: (s: Session, event: Obj) => Promise<Obj | void>; onStop?: (s: Session, args: Obj) => void; onWebhook?: (item: Item) => void }) {
   const sessionsDir = join(o.dir, "sessions");
   mkdirSync(sessionsDir, { recursive: true });
   const sessions = new Map<string, Session>();
@@ -80,7 +80,9 @@ export function makeOperator(o: { dir: string; onSession?: (s: Session) => void;
       save(s);
       appendFileSync(file(run).replace(/\.json$/, ".events.jsonl"), JSON.stringify({ at: new Date().toISOString(), event_id: eventId, args }) + "\n");
       if (s.stopped) return { accepted: true, acted: false, reason: "stopped by the kill switch" };
-      const result = (await o.onEvent?.(s, event)) ?? {};
+      // The deliver deadline is 60 s: past 50 s the answer is "deferred" and the work goes on.
+      const work = o.onEvent?.(s, event) ?? Promise.resolve({});
+      const result = await Promise.race([work.then((r) => r ?? {}), new Promise<Obj>((r) => setTimeout(() => r({ acted: false, note: "still working" }), 50_000))]);
       return { accepted: true, duplicate: false, event_id: eventId, ...result };
     },
     status: async (args, item) => {
@@ -91,7 +93,7 @@ export function makeOperator(o: { dir: string; onSession?: (s: Session) => void;
     stop: async (args, item) => {
       const run = String(args.run_id ?? item.run_id ?? args.session_id ?? "");
       const s = run ? load(run) : undefined;
-      if (s) { s.stopped = true; save(s); }
+      if (s) { s.stopped = true; save(s); o.onStop?.(s, args); }
       return { stopped: true };
     },
   };
@@ -99,7 +101,8 @@ export function makeOperator(o: { dir: string; onSession?: (s: Session) => void;
   const handle = async (item: Item): Promise<Reply> => {
     const shaped = (name: string | undefined, out: Obj) => (name === "deliver" ? DELIVER_SHAPE(out) : out);
     if (item.kind === "health") return { output: describe() };
-    if (item.kind === "webhook" || item.kind === "probe") return { output: { ok: true } };
+    if (item.kind === "webhook") { o.onWebhook?.(item); return { output: { ok: true } }; }
+    if (item.kind === "probe") return { output: { ok: true } };
     const name = toolOf(item);
     const tool = name ? tools[name] : undefined;
     if (!tool) return { error: { code: "unknown_tool", message: `no tool ${name ?? "(none named)"}` } };
