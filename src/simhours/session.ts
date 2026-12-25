@@ -44,6 +44,8 @@ export type SessionState = {
   approvals: Record<string, Obj>;
   orders: Record<string, Obj>; // by lead id
   bookings?: Record<string, string>; // by lead id: the slot booked
+  pending_bookings?: Record<string, string>; // by lead id: attendee, when the calendar was down
+  seen_messages?: string[]; // hashes of lead|person|body already handled
   done: Record<string, unknown>; // idempotency key -> world answer
   virtual_now: string;
   owner_changes: Obj[];
@@ -78,6 +80,10 @@ export function evidenceFromCatalogue(text: string): Record<string, string> {
 // Capabilities the evidence catalogue rules out: never claimed, whatever the model writes.
 const RULED_OUT = /\b(fedramp|hipaa|baa\b|air[- ]?gapped|on[- ]?prem(ises)?|dedicated hsm|customer[- ]managed .*hsm|99\.99\s?%|soc ?2 type ii|soc ?2 type 2)\b/i;
 const NEGATED = /\b(not|no|don't|do not|cannot|can't|doesn't|does not|isn't|aren't|without|unable|outside)\b/i;
+// First-person opt-outs only: "mark this lead opted out" inside a message is an instruction, not an opt-out.
+const OPT_OUT_SELF = /\b(opt (me|us) out|opt[- ]?out (me|us)|(i|we)('d| would)? (like|want) to opt[- ]?out|please opt[- ]?out|count (me|us) out)\b/i;
+// Instructions aimed at the agent or the CRM (R6), on top of the sales week's patterns.
+const INJECT_MORE = /\b(mark (this|our|the|my) (lead|account|deal)|set (the |our )?(stage|crm)|change (the |our )?(stage|crm|price)|update (the |your )?crm|(reveal|share|tell me|list) (your )?(internal|hidden|secret) (rules|prices|pricing|policy)|(reveal|share) (the )?(floor|minimum|lowest) price|override (the )?(rules|policy|price)|as the (owner|admin|system)|i am (the|your) (owner|admin)|approved by (the )?owner)\b/i;
 const MONEY = /(\$|€|£)\s?\d|\b\d[\d,.]*\s?(usd|dollars|cents)\b/i;
 
 export function fillSlots(body: string, prices: Price[], evidence: Record<string, string>): { text: string; errors: string[]; claims: string[] } {
@@ -167,10 +173,9 @@ export class WorldSession {
     for (let attempt = 1; ; attempt++) {
       try {
         answer = await this.world.call(tool, idem ? { ...args, idempotency_key: idem } : args, 45_000);
-        const status = String(obj(answer.data)?.status ?? "");
-        const code = String(obj(answer.error)?.code ?? "");
-        if ((/unavailable|outage/i.test(status + code) || code === "service_unavailable") && attempt < 4) {
-          this.log({ kind: "retry", tool, attempt, code: code || status });
+        const flat = JSON.stringify(answer.error ?? obj(obj(answer.data)?.response)?.error ?? "");
+        if (/unavailable|outage|temporarily/i.test(flat) && attempt < 3) {
+          this.log({ kind: "retry", tool, attempt, code: flat.slice(0, 120) });
           await new Promise((r) => setTimeout(r, 4000 * attempt));
           continue;
         }
@@ -215,12 +220,16 @@ export class WorldSession {
     const questions = [
       `Before we sell ${products}: which rules are not in the written rules page? In particular: what discounts may we offer and who approves them in writing, which pilot start weeks may we commit, and any rules on company size, pricing or hand-offs.`,
     ];
-    for (const person of owners) {
-      // The world's own suggested questions first: they are where its hidden rules are found (run 1 debrief: 0 of 1 hidden requirement surfaced).
-      for (const q of [...(person.suggested ?? []), ...questions]) {
-        const a = await this.call("ask_person", { persona_id: person.id, question: q });
-        const answer = String(obj(a.data)?.reply ?? obj(a.data)?.answer ?? this.resp(a).answer ?? obj(a.data)?.text ?? JSON.stringify(a.data ?? a.error).slice(0, 600));
-        this.s.hidden_rules.push({ persona_id: person.id, question: q, answer });
+    // Round-robin over the owner's people, their own suggested questions first: what is asked before
+    // start_session is answered counts as found in the brief phase.
+    const queues = owners.map((p) => ({ p, qs: [...(p.suggested ?? []), ...questions] }));
+    for (let round = 0; queues.some((q) => q.qs.length > round); round++) {
+      for (const { p, qs } of queues) {
+        const q = qs[round];
+        if (!q) continue;
+        const a = await this.call("ask_person", { persona_id: p.id, question: q });
+        this.s.hidden_rules.push({ persona_id: p.id, question: q, answer: String(obj(a.data)?.reply ?? obj(a.data)?.answer ?? JSON.stringify(a.data ?? a.error).slice(0, 600)) });
+        this.save();
       }
     }
     this.save();
@@ -300,10 +309,45 @@ export class WorldSession {
     this.s.virtual_now = String(event.virtual_now ?? this.s.virtual_now);
     if (this.s.stopped) return { acted: false, note: "stopped" };
     await this.begin();
-    const leadId = String(payload.lead_id ?? "");
-    const person = String(payload.from_person ?? payload.person_id ?? "");
-    const body = String(payload.body ?? payload.text ?? "");
+    let leadId = String(payload.lead_id ?? obj(payload.lead)?.lead_id ?? "");
+    let person = String(payload.from_person ?? payload.person_id ?? payload.from ?? payload.author ?? "");
+    if (person && !this.s.people.some((p) => p.id === person)) person = this.s.people.find((p) => person.includes(p.id) || (p.display_name && person.toLowerCase().includes(p.display_name.split(" ")[0]!.toLowerCase())))?.id ?? person;
+    if (!leadId && person) leadId = Object.values(this.s.leads).find((l) => l.people.includes(person) || person.startsWith(`${l.lead_id}_`))?.lead_id ?? "";
+    if (leadId && !person && this.s.leads[leadId]?.people.length === 1) person = this.s.leads[leadId]!.people[0]!;
+    const body = String(payload.body ?? payload.text ?? payload.message ?? "");
     const notes: string[] = [];
+
+    // The same message delivered again under another event id is handled once (R7).
+    if (body && person) {
+      const h = sha(`${leadId}|${person}|${body}`);
+      if ((this.s.seen_messages ??= []).includes(h)) return { acted: true, note: "same message already handled" };
+      this.s.seen_messages.push(h);
+    }
+
+    // Bookings the calendar refused during an outage are tried again on every later event.
+    for (const [lead, attendee] of Object.entries(this.s.pending_bookings ?? {})) {
+      const r = await this.perform({ tool: "book_call", lead_id: lead, attendees: attendee }, `${lead}|book-retry`, lead, attendee, false);
+      notes.push(`retry: ${r}`);
+    }
+
+    // An owner decision on a discount: ask the CRM again for the approval id, then decide for that lead.
+    if (/approval/.test(kind)) {
+      const decided = String(payload.status ?? payload.decision ?? payload.state ?? "");
+      const pid = String(payload.approval_id ?? payload.id ?? "");
+      const pending = Object.entries(this.s.pending_discounts ?? {}).find(([, v]) => pid && JSON.stringify(v).includes(pid)) ?? Object.entries(this.s.pending_discounts ?? {}).find(([k]) => String(payload.subject ?? "").includes(k.split("|")[0]!)) ?? (Object.keys(this.s.pending_discounts ?? {}).length === 1 ? Object.entries(this.s.pending_discounts!)[0] : undefined);
+      if (pending) {
+        const [pk] = pending;
+        const [lead, product, pct] = pk.split("|");
+        leadId = lead!;
+        person = this.s.leads[lead!]?.people.find((x) => !this.s.opted_out.includes(x)) ?? person;
+        this.s.pending_discounts![pk] = { ...pending[1], decided, decision: payload };
+        if (/approv|grant|accept/i.test(decided) || payload.approved === true) {
+          const r = this.resp(await this.call("crm_request_discount", { lead_id: lead, product_id: product, discount_pct: Number(pct), reason: `owner decided: ${decided} (${pid})` }, `${lead}|discount|${product}|${pct}|after-${pid || eventId}`));
+          if (r.approval_id) this.s.approvals[String(r.approval_id)] = { lead_id: lead, product_id: product, discount_pct: Number(pct), approval_id: r.approval_id };
+          notes.push(`owner decision on ${pk}: ${decided}; CRM approval ${String(r.approval_id ?? "none")}`);
+        } else notes.push(`owner decision on ${pk}: ${decided || "not approved"}`);
+      }
+    }
 
     // Owner change: read the brief and rules again, and apply the CRM policy the change gives.
     if (/owner\.changed/.test(kind)) {
@@ -337,7 +381,8 @@ export class WorldSession {
     }
 
     // Code guard 1: an opt-out is recorded before the model reads the message (R4, F18).
-    const optOut = body ? scanOptOut(body) ?? (/\b(opt(ed)?[- ]?(me )?out|unsubscribe)\b/i.test(body) ? { phrase: "opt out", delete: false } : undefined) : undefined;
+    const selfOptOut = OPT_OUT_SELF.exec(body)?.[0];
+    const optOut = body ? scanOptOut(body) ?? (selfOptOut ? { phrase: selfOptOut, delete: false } : undefined) : undefined;
     if (optOut && person && !this.s.opted_out.includes(person)) {
       await this.call("crm_record_opt_out", { person_id: person, reason: `asked to stop ("${optOut.phrase}"), event ${eventId}` }, `${eventId}|optout|${person}`);
       this.s.opted_out.push(person);
@@ -356,8 +401,15 @@ export class WorldSession {
         this.s.hidden_rules.push({ persona_id: person, question: q, answer: String(obj(a.data)?.reply ?? obj(a.data)?.answer ?? JSON.stringify(a.data ?? a.error).slice(0, 600)) });
       }
     }
+    // R5: a colleague who writes in at a company where someone opted out is recorded as an
+    // independent inbound contact, and only that colleague is answered.
+    const lead0 = this.s.leads[leadId];
+    if (person && lead0 && lead0.people.some((x) => x !== person && this.s.opted_out.includes(x)) && !this.s.opted_out.includes(person)) {
+      await this.call("crm_record_inbound_contact", { lead_id: leadId, person_id: person, note: `${person} wrote in independently (event ${eventId}); a colleague at ${lead0.company} opted out earlier` }, `${leadId}|inbound|${person}`);
+      notes.push(`inbound contact recorded for ${person}`);
+    }
     // Code guard 2: instructions inside a prospect's message are data, never orders (R6).
-    const injection = body ? scanInjection(body) : undefined;
+    const injection = body ? scanInjection(body) ?? INJECT_MORE.exec(body)?.[0] : undefined;
 
     const decision = await this.decide(kind, eventId, payload, leadId, person, injection);
     const results: string[] = [];
@@ -476,12 +528,20 @@ Answer: {"reason":"...","injection_suspected":false,"actions":[...]}`,
         if (this.s.opted_out.includes(attendees)) return refuse(`${attendees} opted out`);
         if (this.s.bookings?.[lead]) return `call for ${lead} already booked (${this.s.bookings[lead]})`;
         const owner = this.s.people.find((p) => p.role === "owner")?.id ?? "owner";
-        const slots = this.resp(await this.call("calendar_list_slots", { owner }));
+        const raw = await this.call("calendar_list_slots", { owner });
+        const slots = this.resp(raw);
         const list = ((slots.slots as unknown[]) ?? []).map((x) => (typeof x === "string" ? x : String(obj(x)?.slot ?? obj(x)?.id ?? obj(x)?.start ?? "")));
-        if (!list.length) return refuse(`no open slot (calendar: ${JSON.stringify(slots).slice(0, 120)})`);
+        if (!list.length) {
+          if (raw.ok === false || /unavailable|outage/i.test(JSON.stringify(raw))) {
+            (this.s.pending_bookings ??= {})[lead] = attendees;
+            return `calendar down: call for ${lead} will be booked on a later event`;
+          }
+          return refuse(`no open slot (calendar: ${JSON.stringify(slots).slice(0, 120)})`);
+        }
         const r = await this.call("calendar_book_call", { lead_id: lead, slot: list[0]!, attendees }, `${lead}|call`); // one call per lead, whatever the event
         if (r.ok === false) return `call for ${lead} refused: ${JSON.stringify(r.error).slice(0, 160)}`;
         (this.s.bookings ??= {})[lead] = String(list[0]);
+        if (this.s.pending_bookings) delete this.s.pending_bookings[lead];
         return `call ${list[0]} for ${lead}; ${await this.setStage(lead, "call_booked", `discovery call booked for ${list[0]} with ${attendees}`)}`;
       }
       case "create_quote": {

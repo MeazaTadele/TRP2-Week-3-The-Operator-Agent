@@ -1,5 +1,6 @@
 // npm run relay: connects this operator agent to Sim Hours through the relay and answers the
 // operator contract (describe, start_session, deliver, status, stop). See src/simhours/.
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { startRelay } from "../simhours/relay.ts";
@@ -56,10 +57,22 @@ const operator = makeOperator({
   onWebhook: (item) => {
     console.log(`webhook for run ${String(item.run_id)}: ${JSON.stringify(item).slice(0, 400)}`);
     const run = String(item.run_id ?? "");
-    const w = live.get(run);
+    let w = live.get(run);
+    if (!w) {
+      // After a restart the session is on disk only.
+      const f = join(dir, "sessions", `${run.replace(/[^a-zA-Z0-9_-]/g, "_")}.json`);
+      if (existsSync(f)) w = sessionOf(JSON.parse(readFileSync(f, "utf8")));
+    }
     const body = (item.body ?? item.args ?? item.delivery ?? {}) as Record<string, unknown>;
     const data = (body.data ?? body.payload ?? body) as Record<string, unknown>;
-    if (w) console.log(`webhook: ${w.webhook(String(item.type ?? body.type ?? "webhook"), data)}`);
+    const type = String(item.type ?? body.type ?? "webhook");
+    if (!w) return;
+    console.log(`webhook: ${w.webhook(type, data)}`);
+    // An owner's decision on an approval is the one webhook that leads to a decision (for its lead only).
+    if (/approval/.test(type))
+      w.handle({ event_id: `webhook-${String(item.webhook_id ?? item.message_id)}`, kind: type, payload: data, virtual_now: w.s.virtual_now })
+        .then((r) => console.log(`approval webhook: ${String(r.note ?? "").slice(0, 200)}`))
+        .catch((e) => console.log(`approval webhook failed: ${String(e).slice(0, 200)}`));
   },
 });
 startRelay({ url, key, dir, handle: operator.handle, pollers: 2 });
