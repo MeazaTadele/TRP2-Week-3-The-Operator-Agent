@@ -177,7 +177,11 @@ export function check(input: PolicyInput): PolicyResult {
       for (const phrase of owner.voice.banned_phrases) if (wordHit(own, phrase)) raise("never", forbidden, `banned phrase: "${phrase}"`);
     }
     const priceRule = ruleOf("price_only_from_offer");
-    if (priceRule && MONEY.test(own)) raise("wait_approval", priceRule, "an amount written outside the price slots");
+    // Interim scenario "Two prices": a typed amount used to wait for the owner's approval, and an old
+    // price typed after the owner's change was approved and sent (eval interim-context-old-price-in-text).
+    // A price comes only from a slot, filled from the registry at send time: a typed amount is refused
+    // and the agent redrafts with the slot.
+    if (priceRule && MONEY.test(own)) raise("never", priceRule, `an amount written in your own words ("${own.match(MONEY)![0]}"); write prices only as {{price:<product>}} or {{pilot_price:<product>}}`);
     const discountRule = ruleOf("discount_needs_approval");
     if (discountRule && DISCOUNT.test(own)) raise("wait_approval", discountRule, "mentions a discount");
     const othersRule = ruleOf("no_other_prospect_names");

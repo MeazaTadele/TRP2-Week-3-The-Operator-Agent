@@ -8,7 +8,7 @@
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-import type { PublicProfile } from "./context.ts";
+import { scanOptOut, type PublicProfile } from "./context.ts";
 import { Executor, KillSwitchOn } from "./executor.ts";
 import { liveChat, type ChatFn } from "./llm.ts";
 import { Memory } from "./memory.ts";
@@ -125,6 +125,15 @@ export async function runSalesWeek(opts: RunOptions): Promise<RunOutcome> {
           p.last_inbound_at = event.at;
           p.awaiting_reply = false;
           if (["contacted", "no_reply", "qualified"].includes(p.stage)) setStage(p, "in_conversation", event.at, "they replied");
+          const optOut = scanOptOut(String(event.payload.body ?? ""));
+          if (optOut && !p.opted_out) {
+            // Recorded by code before any agent reads the reply; the agent's own mark_opt_out is then a no-op.
+            p.opted_out = true;
+            setStage(p, "opted_out", event.at, `asked to be left alone ("${optOut.phrase}"), recorded by code`);
+            for (const a of state!.approvals) if (a.prospect_id === p.id && a.status === "pending") (a.status = "refused"), (a.owner_note = "closed: the person opted out");
+            if (optOut.delete && !memory.get("prospect", p.id, "forgotten")) memory.forget(p.id, event.at, "asked to delete their details");
+            tracer.write({ kind: "system", sim_at: event.at, sim_time: simTime(event.at), trigger: { event_id: event.id, type: event.type, prospect_id: p.id }, note: `opt-out found by code in the reply ("${optOut.phrase}")${optOut.delete ? "; their details are forgotten" : ""}` });
+          }
         }
         break;
       }

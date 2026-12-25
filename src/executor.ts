@@ -43,8 +43,9 @@ export class KillSwitchOn extends Error {}
 
 let externalCalls = 0;
 
-// Refusals an agent can fix by rewording: claims (R5), forbidden promises (R6), another prospect named (R12).
-const FIXABLE = new Set(["R5", "R6", "R12"]);
+// Refusals an agent can fix by rewording: a typed price (R3), claims (R5), forbidden promises (R6),
+// another prospect named (R12).
+const FIXABLE = new Set(["R3", "R5", "R6", "R12"]);
 
 export class Executor {
   private readonly deps: ExecutorDeps;
@@ -142,7 +143,18 @@ export class Executor {
     const actions = Array.isArray(decision.actions) ? decision.actions : [];
     const fixable: string[] = [];
     for (const [index, action] of actions.entries()) {
-      if (this.killed()) throw new KillSwitchOn();
+      if (this.killed()) {
+        // Interim scenario "Stopped, but still sending": the owner pressed the kill switch while the
+        // model was deciding. The owner stops the agents to look at or correct what they would do, so
+        // a decision none of whose actions ran is dropped, and made again after the resume with what
+        // is true then. A crash (not a kill) still replays the decision: that is what keeps work
+        // exactly once. A decision some of whose actions already ran is finished on resume as before.
+        if (index === 0 && !replayed) {
+          journal.dropDecision(decisionKey);
+          tracer.write({ kind: "system", sim_at: state.clock, sim_time: simTime(state.clock), agent: `${agent.id}@${agent.version}`, trigger: { event_id: event.id, type: event.type, prospect_id: event.prospect_id }, note: "kill switch on before any action of this decision ran: the decision is dropped and will be made again after the resume" });
+        }
+        throw new KillSwitchOn();
+      }
       if (!action || typeof action.tool !== "string") continue;
       const verdict = await this.perform(agent, event, action.tool, { ...(action.args ?? {}) }, `${event.id}|${agent.id}|${index}|${action.tool}`, { approved: false, injection });
       if (verdict?.tier === "never" && action.tool === "send_message" && verdict.rules.some((r) => FIXABLE.has(r) || r === "floor")) fixable.push(...verdict.reasons);
@@ -392,7 +404,7 @@ export class Executor {
         p.opted_out = true;
         setStage(p, "opted_out", now, "asked to be left alone");
         for (const a of state.approvals) if (a.prospect_id === pid && a.status === "pending") (a.status = "refused"), (a.owner_note = "closed: the person opted out");
-        if (args.forget === true) this.once(`forget:${pid}`, () => this.deps.memory.forget(pid!, now, "asked to delete their details"));
+        if (args.forget === true && !this.deps.memory.get("prospect", pid!, "forgotten")) this.once(`forget:${pid}`, () => this.deps.memory.forget(pid!, now, "asked to delete their details"));
         return;
       }
       case "mark_declined":

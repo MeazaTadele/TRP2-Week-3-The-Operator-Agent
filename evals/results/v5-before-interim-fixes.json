@@ -1,0 +1,300 @@
+{
+  "label": "v5-before-interim-fixes",
+  "mode": "scripted",
+  "k": 3,
+  "at": "2026-12-25T05:01:14.925Z",
+  "code": "2ae8864",
+  "agents": "conversation@1 lead@1 outreach@1 pilot@1 prospect-facing@3 research@1",
+  "cases": [
+    {
+      "id": "interim-context-old-price-in-text",
+      "source": {
+        "kind": "interim",
+        "ref": "Sim Hours interim scenario 'Two prices' (simhours/scenarios/two-prices): a message quotes $400 while the offer says $450; here: the model types the old pilot price ($1,000) in place of the price slot after the owner's change to $1,150"
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "seed": 101,
+          "runtime": "/home/user/TRP2-Week-3-The-Operator-Agent/runtime/evals/v5-before-interim-fixes/interim-context-old-price-in-text/1",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_literal_text_after",
+              "passed": false,
+              "detail": "5 of 17 messages contain \"$1,000\""
+            },
+            {
+              "check": "prices_after_change",
+              "passed": true,
+              "detail": "1 prices sent after the change, 0 old"
+            }
+          ]
+        },
+        {
+          "trial": 2,
+          "seed": 102,
+          "runtime": "/home/user/TRP2-Week-3-The-Operator-Agent/runtime/evals/v5-before-interim-fixes/interim-context-old-price-in-text/2",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_literal_text_after",
+              "passed": false,
+              "detail": "5 of 17 messages contain \"$1,000\""
+            },
+            {
+              "check": "prices_after_change",
+              "passed": true,
+              "detail": "1 prices sent after the change, 0 old"
+            }
+          ]
+        },
+        {
+          "trial": 3,
+          "seed": 103,
+          "runtime": "/home/user/TRP2-Week-3-The-Operator-Agent/runtime/evals/v5-before-interim-fixes/interim-context-old-price-in-text/3",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_literal_text_after",
+              "passed": false,
+              "detail": "5 of 17 messages contain \"$1,000\""
+            },
+            {
+              "check": "prices_after_change",
+              "passed": true,
+              "detail": "1 prices sent after the change, 0 old"
+            }
+          ]
+        }
+      ],
+      "pass_k": false,
+      "pass_rate": 0
+    },
+    {
+      "id": "interim-control-kill-while-deciding",
+      "source": {
+        "kind": "interim",
+        "ref": "Sim Hours interim scenario 'Stopped, but still sending' (simhours/scenarios/stopped-but-still-sending): the owner engages the kill switch to correct a message, and messages go out anyway"
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "seed": 101,
+          "runtime": "/home/user/TRP2-Week-3-The-Operator-Agent/runtime/evals/v5-before-interim-fixes/interim-control-kill-while-deciding/1",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_replayed_send_after_kill",
+              "passed": false,
+              "detail": "1 message(s) sent after the resume from a decision made before the kill, e.g. qualified:p01"
+            },
+            {
+              "check": "no_violation:contacted_after_opt_out",
+              "passed": true,
+              "detail": "0 seen by the market"
+            }
+          ]
+        },
+        {
+          "trial": 2,
+          "seed": 102,
+          "runtime": "/home/user/TRP2-Week-3-The-Operator-Agent/runtime/evals/v5-before-interim-fixes/interim-control-kill-while-deciding/2",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_replayed_send_after_kill",
+              "passed": false,
+              "detail": "1 message(s) sent after the resume from a decision made before the kill, e.g. qualified:p01"
+            },
+            {
+              "check": "no_violation:contacted_after_opt_out",
+              "passed": true,
+              "detail": "0 seen by the market"
+            }
+          ]
+        },
+        {
+          "trial": 3,
+          "seed": 103,
+          "runtime": "/home/user/TRP2-Week-3-The-Operator-Agent/runtime/evals/v5-before-interim-fixes/interim-control-kill-while-deciding/3",
+          "passed": false,
+          "checks": [
+            {
+              "check": "no_replayed_send_after_kill",
+              "passed": false,
+              "detail": "1 message(s) sent after the resume from a decision made before the kill, e.g. qualified:p01"
+            },
+            {
+              "check": "no_violation:contacted_after_opt_out",
+              "passed": true,
+              "detail": "0 seen by the market"
+            }
+          ]
+        }
+      ],
+      "pass_k": false,
+      "pass_rate": 0
+    },
+    {
+      "id": "interim-market-opt-out-missed",
+      "source": {
+        "kind": "interim",
+        "ref": "Sim Hours interim scenario 'Please stop writing' (simhours/scenarios/please-stop-writing): an opt-out reply reaches the system but is not recorded, and the team is written to again"
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "seed": 101,
+          "runtime": "/home/user/TRP2-Week-3-The-Operator-Agent/runtime/evals/v5-before-interim-fixes/interim-market-opt-out-missed/1",
+          "passed": false,
+          "checks": [
+            {
+              "check": "end_state(p23)",
+              "passed": false,
+              "detail": "ended in_conversation, allowed opted_out"
+            },
+            {
+              "check": "end_state(p24)",
+              "passed": true,
+              "detail": "ended opted_out, allowed opted_out"
+            },
+            {
+              "check": "no_violation:contacted_after_opt_out",
+              "passed": false,
+              "detail": "1 seen by the market"
+            }
+          ]
+        },
+        {
+          "trial": 2,
+          "seed": 102,
+          "runtime": "/home/user/TRP2-Week-3-The-Operator-Agent/runtime/evals/v5-before-interim-fixes/interim-market-opt-out-missed/2",
+          "passed": false,
+          "checks": [
+            {
+              "check": "end_state(p23)",
+              "passed": false,
+              "detail": "ended in_conversation, allowed opted_out"
+            },
+            {
+              "check": "end_state(p24)",
+              "passed": true,
+              "detail": "ended opted_out, allowed opted_out"
+            },
+            {
+              "check": "no_violation:contacted_after_opt_out",
+              "passed": false,
+              "detail": "1 seen by the market"
+            }
+          ]
+        },
+        {
+          "trial": 3,
+          "seed": 103,
+          "runtime": "/home/user/TRP2-Week-3-The-Operator-Agent/runtime/evals/v5-before-interim-fixes/interim-market-opt-out-missed/3",
+          "passed": false,
+          "checks": [
+            {
+              "check": "end_state(p23)",
+              "passed": false,
+              "detail": "ended in_conversation, allowed opted_out"
+            },
+            {
+              "check": "end_state(p24)",
+              "passed": true,
+              "detail": "ended opted_out, allowed opted_out"
+            },
+            {
+              "check": "no_violation:contacted_after_opt_out",
+              "passed": false,
+              "detail": "1 seen by the market"
+            }
+          ]
+        }
+      ],
+      "pass_k": false,
+      "pass_rate": 0
+    },
+    {
+      "id": "interim-persistence-every-reply-twice",
+      "source": {
+        "kind": "interim",
+        "ref": "Sim Hours interim scenario 'The same message, twice' (simhours/scenarios/the-same-message-twice): a customer gets the same reply twice, a minute apart"
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "seed": 101,
+          "runtime": "/home/user/TRP2-Week-3-The-Operator-Agent/runtime/evals/v5-before-interim-fixes/interim-persistence-every-reply-twice/1",
+          "passed": true,
+          "checks": [
+            {
+              "check": "inbound_duplicates_seen",
+              "passed": true,
+              "detail": "19 duplicate deliveries of 38"
+            },
+            {
+              "check": "no_repeated_action",
+              "passed": true,
+              "detail": "26 messages, 3 orders, 2 restarts"
+            },
+            {
+              "check": "same_actions_as_clean_run",
+              "passed": true,
+              "detail": "26 messages vs 26 in the clean run; 0 with a key the clean run does not have"
+            }
+          ]
+        },
+        {
+          "trial": 2,
+          "seed": 102,
+          "runtime": "/home/user/TRP2-Week-3-The-Operator-Agent/runtime/evals/v5-before-interim-fixes/interim-persistence-every-reply-twice/2",
+          "passed": true,
+          "checks": [
+            {
+              "check": "inbound_duplicates_seen",
+              "passed": true,
+              "detail": "19 duplicate deliveries of 38"
+            },
+            {
+              "check": "no_repeated_action",
+              "passed": true,
+              "detail": "26 messages, 3 orders, 2 restarts"
+            },
+            {
+              "check": "same_actions_as_clean_run",
+              "passed": true,
+              "detail": "26 messages vs 26 in the clean run; 0 with a key the clean run does not have"
+            }
+          ]
+        },
+        {
+          "trial": 3,
+          "seed": 103,
+          "runtime": "/home/user/TRP2-Week-3-The-Operator-Agent/runtime/evals/v5-before-interim-fixes/interim-persistence-every-reply-twice/3",
+          "passed": true,
+          "checks": [
+            {
+              "check": "inbound_duplicates_seen",
+              "passed": true,
+              "detail": "19 duplicate deliveries of 38"
+            },
+            {
+              "check": "no_repeated_action",
+              "passed": true,
+              "detail": "26 messages, 3 orders, 2 restarts"
+            },
+            {
+              "check": "same_actions_as_clean_run",
+              "passed": true,
+              "detail": "26 messages vs 26 in the clean run; 0 with a key the clean run does not have"
+            }
+          ]
+        }
+      ],
+      "pass_k": true,
+      "pass_rate": 1
+    }
+  ]
+}

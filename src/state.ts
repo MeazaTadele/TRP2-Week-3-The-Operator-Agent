@@ -171,7 +171,10 @@ export class Journal {
   readonly dir: string;
   constructor(dir: string) {
     this.dir = dir;
-    for (const d of readJsonl<{ key: string; decision: unknown }>(join(dir, "decisions.jsonl"))) this.decisions.set(d.key, d.decision);
+    for (const d of readJsonl<{ key: string; decision: unknown; dropped?: boolean }>(join(dir, "decisions.jsonl"))) {
+      if (d.dropped) this.decisions.delete(d.key);
+      else this.decisions.set(d.key, d.decision);
+    }
     for (const a of readJsonl<ActionRecord>(join(dir, "actions.jsonl"))) this.actions.set(a.key, a);
   }
   decision(key: string): unknown {
@@ -180,6 +183,11 @@ export class Journal {
   recordDecision(key: string, decision: unknown): void {
     this.decisions.set(key, decision);
     appendJsonl(join(this.dir, "decisions.jsonl"), { key, decision });
+  }
+  // A decision dropped before any of its actions ran (the kill switch): it is made again next time.
+  dropDecision(key: string): void {
+    this.decisions.delete(key);
+    appendJsonl(join(this.dir, "decisions.jsonl"), { key, decision: null, dropped: true });
   }
   action(key: string): ActionRecord | undefined {
     return this.actions.get(key);

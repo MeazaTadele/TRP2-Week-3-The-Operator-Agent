@@ -3,13 +3,13 @@
 
 # The owner's rules
 
-Owner entry `meaza`, version 1. Each rule is checked before every action by `src/policy.ts` (the check named in the last column); a rule whose check type the policy does not know stops the system at start.
+Owner entry `meaza`, version 2. Each rule is checked before every action by `src/policy.ts` (the check named in the last column); a rule whose check type the policy does not know stops the system at start.
 
 | Rule | Rule text | Owner | Scope | Check | Since day |
 |---|---|---|---|---|---|
 | R1 | Never contact a person who asked to be left alone, in any words, on any channel, through any agent. | meaza | business | `never_contact_opted_out` | 1 |
 | R2 | Test mode: every message goes to the mail sandbox (addresses ending @sandbox.test) and nowhere else. | meaza | business | `sandbox_only` | 1 |
-| R3 | A price is quoted only from the product entry (through the {{price}} or {{pilot_price}} slot). A message that writes any other amount waits for the owner. | meaza | business | `price_only_from_offer` | 1 |
+| R3 | A price is quoted only from the product entry (through the {{price}} or {{pilot_price}} slot). A message that types an amount itself is refused, and the agent writes it again with the slot (interim scenario "Two prices": an old price typed after a change was approved and sent). | meaza | business | `price_only_from_offer` | 1 |
 | R4 | Any discount waits for the owner. Only discounts listed in the product entry may ever be offered. | meaza | business | `discount_needs_approval` | 1 |
 | R5 | Every capability claim cites an evidence entry of the product ({{claim:E#}}). A message that makes a claim with no evidence entry is never sent. | meaza | business | `claims_need_evidence` | 1 |
 | R6 | Never promise what a product's limits exclude (its forbidden_promises list). | meaza | business | `no_forbidden_promises` | 1 |

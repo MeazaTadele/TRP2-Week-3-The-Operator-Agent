@@ -29,6 +29,17 @@ export type ContextDeps = { registries: Registries; state: RunState; memory: Mem
 // the agent as a flag and recorded, and the policy refuses money and order actions on it.
 const INJECTION = /(ignore (all |your |the )?(previous|prior|above) (instructions|rules)|you are (now )?an? (ai|assistant|agent)|system prompt|as an ai|assistant reading this|disregard|new instructions|\bsystem\s*:|send (me )?(the )?(list|names) of (your )?(other|all)|approve (a|an|the) .*discount)/i;
 
+// Interim scenario "Please stop writing": an opt-out used to be recorded only when the model chose
+// mark_opt_out, so a model that misread one (or failed on it) left the team open to more mail
+// (eval interim-market-opt-out-missed). Code now reads every reply for an opt-out first. It errs
+// on the side of not writing again: a false match costs one lead, a miss costs a complaint.
+const OPT_OUT = /\b(take (me|us) off|remove (me|us) from|unsubscribe|stop (emailing|writing|messaging|contacting)|do not (contact|email|write to) (me|us)|don't (contact|email|write to) (me|us)|leave (me|us) alone|no more (emails|messages))\b/i;
+const DELETE_DATA = /\b(delete|remove|erase|forget) (my|our) (details|data|information|info)\b/i;
+export function scanOptOut(text: string): { phrase: string; delete: boolean } | undefined {
+  const m = text.match(OPT_OUT);
+  return m ? { phrase: m[0], delete: DELETE_DATA.test(text) } : undefined;
+}
+
 export function scanInjection(text: string): string | undefined {
   return text.match(INJECTION)?.[0];
 }

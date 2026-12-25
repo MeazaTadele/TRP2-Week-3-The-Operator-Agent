@@ -16,7 +16,7 @@ Book a call (weekdays 10:00 to 16:00 only, rule R15; one per team); hand a team 
 ## Waits for the owner (wait for approval)
 
 - Every first message, until trusted (R7).
-- Any message with an amount the agent typed itself (R3) or that mentions a discount (R4).
+- Any message that mentions a discount (R4). (An amount the agent typed itself, R3, is no longer sent for approval: it is refused and redrafted with the price slot, after the interim scenario "Two prices".)
 - Every discount request, whether or not the percentage is one the owner pre-approved (R4).
 - Every pilot order to a delivery channel (R11).
 

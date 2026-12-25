@@ -49,8 +49,8 @@ test("R2: never a message outside the sandbox", () => {
   assert.equal(check(input({ prospect: prospect({ email: "hana@brightline.com" }) })).tier, "never");
 });
 
-test("R3: an amount written outside the price slot waits for the owner", () => {
-  assert.equal(check(input({ body: "Hi, it costs $300 per change. Meaza" })).tier, "wait_approval");
+test("R3: an amount typed outside the price slot is refused (redrafted with the slot)", () => {
+  assert.equal(check(input({ body: "Hi, it costs $300 per change. Meaza" })).tier, "never");
 });
 
 test("R4: a discount mentioned by the agent waits for the owner", () => {
