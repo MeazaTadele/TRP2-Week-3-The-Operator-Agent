@@ -17,8 +17,8 @@ export const AGENT = { name: "w3-operator", version: "0.2.0" };
 // The tool and arguments of a call item, under whichever field the relay uses (Week 2 saw
 // message_id, run_id, kind, sent_at, deadline, deadline_ms, delivery and tool on an item).
 // Trying shapes against Check contract (the contract page is not readable from here).
-const STATUS_SHAPE = (s: { stopped: boolean } | undefined): Obj => ({ ok: true });
-const DELIVER_SHAPE = (r: Obj): Obj => ({ accepted: true });
+const STATUS_SHAPE = (s: { stopped: boolean } | undefined): Obj => ({ state: !s ? "idle" : s.stopped ? "stopped" : "running" });
+const DELIVER_SHAPE = (r: Obj): Obj => ({ event_id: String(r.event_id ?? ""), status: r.acted === false ? "deferred" : "handled", ...(r.duplicate ? { summary: "already handled (same event_id)" } : {}) });
 
 export function toolOf(item: Item): string | undefined {
   const call = obj(item.call) ?? obj(item.request) ?? obj(item.payload) ?? obj(item.delivery);
