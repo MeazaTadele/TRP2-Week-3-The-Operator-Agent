@@ -134,7 +134,20 @@ export function companySize(text: string): number {
 
 // A model sometimes writes an action's fields next to its list instead of in it (practice run 5).
 export function actionsOf(decision: Obj): Obj[] {
-  const list = Array.isArray(decision.actions) ? (decision.actions as Obj[]).filter((a) => a && typeof a === "object") : [];
+  // ... and sometimes a tool's name as a bare string before its fields: ["hand_off", ":", {...}] (practice run 5).
+  const raw = Array.isArray(decision.actions) ? (decision.actions as unknown[]) : [];
+  const list: Obj[] = [];
+  let pending: string | undefined;
+  for (const item of raw) {
+    if (typeof item === "string") {
+      if (/^[a-z_]{3,}$/.test(item)) pending = item;
+      continue;
+    }
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const a = item as Obj;
+    list.push(typeof a.tool === "string" ? a : pending ? { tool: pending, ...a } : a);
+    pending = undefined;
+  }
   if (typeof decision.tool === "string") {
     const { reason: _r, injection_suspected: _i, actions: _a, ...stray } = decision;
     list.push(stray as Obj);
@@ -478,6 +491,13 @@ export class WorldSession {
     for (const [i, a] of planned.entries()) {
       if (this.s.stopped) break;
       results.push(await this.perform(a, `${eventId}|${i}|${String(a.tool)}`, leadId, person, inj));
+    }
+    // R3 in code: a prospect who asks for a capability the evidence catalogue rules out is handed to
+    // the owner with the reason, whatever the decision did (practice run 5: the hand-off was lost
+    // to a malformed action list).
+    const asked = body.match(RULED_OUT)?.[0];
+    if (asked && leadId && !inj && !this.s.stopped && !["handed_to_owner", "declined", "opted_out"].includes(this.s.leads[leadId]?.stage ?? "")) {
+      results.push(`R3: ${await this.perform({ tool: "hand_off", lead_id: leadId, reason: `${person || "the prospect"} requires ${asked}, which we do not offer (no evidence file; the evidence catalogue rules it out): declined truthfully, handed to the owner` }, `${eventId}|r3-handoff`, leadId, person, false)}`);
     }
     // A refused email is rewritten once, with the reasons (practice run 2: "$4,000" typed by the
     // model was refused and the prospect who asked for a pilot got no answer at all).

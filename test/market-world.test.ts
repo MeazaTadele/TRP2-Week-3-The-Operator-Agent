@@ -291,3 +291,21 @@ test("an email that says the pilot is ordered when no order exists is refused", 
   await s.handle(mail("f1", "p1", "p1_cto", "What happens next?"));
   assert.equal(w.sends().length, 0);
 });
+
+test("practice run 5: a hand-off written as a bare tool name before its fields still happens (R3)", async () => {
+  const w = new FakeWorld();
+  const s = session(w, { h5: { reason: "Handled air-gap request", actions: [
+    { tool: "send_email", person_id: "p3_sec", subject: "Re", body: "We do not support a fully air-gapped on-prem deployment." }, "hand_off", ":", { lead_id: "p3", reason: "needs air-gapped on-prem, which we do not offer" },
+  ] } });
+  await s.handle(mail("h5", "p3", "p3_sec", "Do you support air-gapped on-prem?"));
+  assert.equal(w.stages.p3, "handed_to_owner");
+  assert.equal(w.calls.filter((c) => c.tool === "crm_upsert_lead" && c.args.lead_id === "p3").length, 1, "handed off once");
+});
+
+test("R3 in code: a capability we do not have is handed off even when the decision forgets to", async () => {
+  const w = new FakeWorld();
+  const s = session(w, { h6: { actions: [{ tool: "send_email", person_id: "p3_sec", subject: "Re", body: "We do not offer FedRAMP High." }] } });
+  await s.handle(mail("h6", "p3", "p3_sec", "We need FedRAMP High. Do you have it?"));
+  assert.equal(w.stages.p3, "handed_to_owner");
+  assert.ok(w.calls.some((c) => c.tool === "teamchat_post" && /FedRAMP/i.test(c.args.text)), "the owner is told why");
+});

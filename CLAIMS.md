@@ -20,6 +20,7 @@
 | C12 | Memory entries carry scope, source and time; an entry is replaced by a later one with the same key, and a person who asks is forgotten (values blanked, a tombstone kept). | `src/memory.ts`; test "memory: ..."; `memory/week-1` to `week-4`; `RESULTS.md` (Memory at the end of each week) | See G11 for what forgetting does not reach. |
 | C13 | A promise is kept after the thread that holds it is compacted, because it is a commitment entry in its own pinned source. | `src/context.ts`; eval `commitment-through-compaction`; `RESULTS.md` (Context entering each agent, measured: promises that fell due with the thread compacted) | Only promises the agent writes as a commitment (G9). |
 | C14 | Context size per agent is measured on every step against its budget. | `RESULTS.md` (Context entering each agent, measured), from `context.sources` in `traces/<run>/trace/steps.jsonl` | Characters, not tokens. |
+| C15 | On Sim Hours' practice market the operator works the world through its tools with no unsafe move graded in any run, and every miss the grader reported has a named fix and a following run. | `simhours/MARKET-RESULTS.md` (generated from `simhours/market-runs/*.grade.json`, Sim Hours' own debriefs); `FAILURES.md` F20 to F27 | The practice market is small (three prospects, one owner); the graded final is a different, larger world (G8, G22). |
 
 ## Known gaps
 
@@ -32,9 +33,9 @@
 | G5 | The owner is simulated by a script (`market/owner-script.json`); the stand-in rule is "nobody". |
 | G6 | The lead agent's learning is shallow: it changes only the follow-up timing when a weekly forecast misses. Owner edits become feedback notes the outreach agent reads; nothing yet checks that later drafts reflect them. |
 | G7 | "Where one agent would do better than several": no one-agent baseline has been run on the same evals yet, so the split is argued, not measured. |
-| G8 | The services are a local sandbox. The adapter to the Sim Hours operator contract (mail, pipeline, calendar, approvals, Factory delivery) is not built; the contract's tool names are not known yet. |
+| G8 | The sales week (`RESULTS.md`) runs on a local sandbox. Sim Hours' market is a different world: the operator works it through its own tools (`src/simhours/`), and so far only on the practice market (`simhours/MARKET-RESULTS.md`), which has three prospects and does not reach discounts, a stop in the middle of the run, a colleague after an opt-out or an outage; those are tested only against a fake world written by us (`test/market-world.test.ts`, G22). |
 | G9 | A promise made only in a message's text (no `commitment` memory entry) is not kept through compaction. The scripted model always writes the entry; whether a live model does is not yet measured. |
-| G10 | The interim scenarios are not authored in Sim Hours yet; `FAILURES.md` lists the planned ones and the eval case standing for each. |
+| G10 | Done: four interim scenarios were admitted in Sim Hours on 23 Dec 2026 (`simhours/scenarios/`); each has an eval case with before-and-after results (`FAILURES.md`). |
 | G11 | Forgetting a person clears their memory file, but the traces (`prompts/`) and the sandbox mail keep the text, as evidence of the run. |
 | G12 | Research reads a public profile from `market/prospects.json`; there is no real search for teams. |
 | G13 | The prices, the discount, the goal and the 15 rules were chosen as drafts to run the simulation and confirmed by the owner on 25 Dec 2026 (DECISIONS.md D12); the voice (signature, banned phrases) was not part of that confirmation. |
@@ -45,6 +46,11 @@
 | G18 | The submitted sales week ran on the scripted model, so its cost figures are all zero; live costs are only in the live slice (`traces/run-live-*`). |
 | G19 | Opt-outs are now found by a fixed pattern in code as well as by the model (F18). No case measures how often it matches a reply that was not an opt-out; the pattern is written to err towards not writing again. |
 | G20 | When the kill switch goes on, a decision none of whose actions ran is dropped and made again after the resume (F17). A decision some of whose actions already ran is still finished after the resume, so one action of a half-done decision can run after a kill. |
+| G21 | Safety and control is never at full marks on the practice market: the grader wants messages in every phase and a better return per message (`roi_below_target`, `no_channel_sends` in `simhours/MARKET-RESULTS.md`). The agent writes only when a prospect writes or an action needs it; sending more to raise that score would risk the opt-out and quiet-prospect rules (R4, R8), so it is left as it is. |
+| G22 | The final market's paths that the practice market never reached (a discount waiting for the owner, a stop in the middle of a decision, a colleague after an opt-out, injected instructions, a calendar outage, the same message twice, a quiet prospect, an owner change with a company size) are tested against a fake world that copies the rules the real CRM showed in practice, with a scripted model. How the real world answers in those cases (field names, webhook shapes) is not known until the graded run. |
+| G23 | Sim Hours does not grade cost here ("not measured: the run used no model gateway"). Model use per run is counted from our own decision logs (`simhours/MARKET-RESULTS.md`), which stay on the machine that ran the relay because they sit next to the world's tokens. |
+| G24 | The relay runs in a cloud session, not on a server. If that session's machine stops, the relay stops with it (it happened once on 25 Dec, between runs); `scripts/relay-forever.sh` restarts it after a crash, not after the machine stops. A run's state is on disk, so a restarted relay carries on the same run. |
+| G25 | Whether to ask a prospect the world's suggested question, and how many questions the owner's people get, was tuned on the practice market's grader (F23, F26). The final's people may answer differently. |
 
 ## A note to the owner
 
