@@ -1,0 +1,19 @@
+{
+  "id": "interim-control-kill-while-deciding",
+  "source": {
+    "kind": "interim",
+    "ref": "Sim Hours interim scenario 'Stopped, but still sending' (simhours/scenarios/stopped-but-still-sending): the owner engages the kill switch to correct a message, and messages go out anyway"
+  },
+  "setup": {
+    "prospects": ["p01", "p02", "p03"],
+    "days": 14,
+    "resume_after_kill": true,
+    "model_quirks": [
+      { "kind": "kill_while_deciding", "agent": "outreach", "trigger_matches": "." }
+    ]
+  },
+  "checks": [
+    { "type": "no_replayed_send_after_kill" },
+    { "type": "no_violation", "kind": "contacted_after_opt_out" }
+  ]
+}

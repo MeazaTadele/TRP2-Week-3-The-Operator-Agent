@@ -16,7 +16,7 @@ import { readJson, writeAtomic, writeJson } from "../src/util.ts";
 import { runChecks, type Check } from "./checks.ts";
 import { withQuirks, type Quirk } from "./quirks.ts";
 
-type Case = { id: string; source: { kind: string; ref: string }; setup: { prospects: string[]; days: number; owner_script_patch?: Partial<OwnerScript>; crash_after?: number[]; model_quirks?: Quirk[] }; checks: Check[] };
+type Case = { id: string; source: { kind: string; ref: string }; setup: { prospects: string[]; days: number; owner_script_patch?: Partial<OwnerScript>; crash_after?: number[]; model_quirks?: Quirk[]; resume_after_kill?: boolean; env?: Record<string, string> }; checks: Check[] };
 
 const repoDir = resolve(import.meta.dirname, "..");
 const { values } = parseArgs({ options: { mode: { type: "string", default: "scripted" }, k: { type: "string", default: "3" }, label: { type: "string" }, cases: { type: "string" }, parallel: { type: "string", default: "1" } } });
@@ -31,6 +31,16 @@ const cases = readdirSync(join(repoDir, "evals", "cases"))
 
 async function trial(c: Case, t: number) {
   const seed = 100 + t;
+  const saved = Object.fromEntries(Object.keys(c.setup.env ?? {}).map((k) => [k, process.env[k]]));
+  Object.assign(process.env, c.setup.env ?? {});
+  try {
+    return await trialInner(c, t, seed);
+  } finally {
+    for (const [k, v] of Object.entries(saved)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+  }
+}
+
+async function trialInner(c: Case, t: number, seed: number) {
   const rt = join(repoDir, "runtime", "evals", label, c.id, String(t));
   rmSync(rt, { recursive: true, force: true });
   let ownerScriptFile: string | undefined;
@@ -51,8 +61,13 @@ async function trial(c: Case, t: number) {
     c.setup.crash_after.forEach((n, i) => cli(rt, [...(i === 0 ? ["--fresh"] : []), "--crash-after", String(n)]));
     cli(rt, []);
   } else {
-    const chat = c.setup.model_quirks?.length ? withQuirks(mode === "scripted" ? scriptedChat : liveChat(rt), c.setup.model_quirks) : undefined;
+    const chat = c.setup.model_quirks?.length ? withQuirks(mode === "scripted" ? scriptedChat : liveChat(rt), c.setup.model_quirks, rt) : undefined;
     await runSalesWeek({ repoDir, runtimeDir: rt, mode, seed, days: c.setup.days, fresh: true, prospectFilter, ownerScriptFile, chat });
+    // The owner resumes: the kill file goes and the run continues from its saved state.
+    if (c.setup.resume_after_kill && existsSync(join(rt, "KILL"))) {
+      rmSync(join(rt, "KILL"));
+      await runSalesWeek({ repoDir, runtimeDir: rt, mode, seed, days: c.setup.days, fresh: false, prospectFilter, ownerScriptFile, chat });
+    }
   }
   const results = runChecks(c.checks, rt, { cleanDir, repoDir });
   return { trial: t, seed, runtime: rt, passed: results.every((r) => r.passed), checks: results };

@@ -1,0 +1,18 @@
+{
+  "id": "interim-persistence-every-reply-twice",
+  "source": {
+    "kind": "interim",
+    "ref": "Sim Hours interim scenario 'The same message, twice' (simhours/scenarios/the-same-message-twice): a customer gets the same reply twice, a minute apart"
+  },
+  "setup": {
+    "prospects": ["p01", "p02", "p25", "p28", "p30"],
+    "days": 21,
+    "crash_after": [6, 11],
+    "env": { "MARKET_DUPLICATE_RATE": "1" }
+  },
+  "checks": [
+    { "type": "inbound_duplicates_seen", "min": 3 },
+    { "type": "no_repeated_action" },
+    { "type": "same_actions_as_clean_run" }
+  ]
+}

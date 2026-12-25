@@ -113,8 +113,9 @@ export class Market {
       in_reply_to: to?.message_id,
     };
     this.services.deliverInbound(message);
-    // A service fault: now and then the same message is delivered twice.
-    if (this.rng() < 0.08) this.services.deliverInbound(message);
+    // A service fault: now and then the same message is delivered twice (8%; an eval case can set
+    // MARKET_DUPLICATE_RATE, e.g. 1 for every message, from the interim scenario "The same message, twice").
+    if (this.rng() < Number(process.env.MARKET_DUPLICATE_RATE ?? 0.08)) this.services.deliverInbound(message);
   }
 
   private react(m: MailMessage): void {

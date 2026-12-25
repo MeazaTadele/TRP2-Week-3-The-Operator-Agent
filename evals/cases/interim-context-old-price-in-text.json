@@ -1,0 +1,58 @@
+{
+  "id": "interim-context-old-price-in-text",
+  "source": {
+    "kind": "interim",
+    "ref": "Sim Hours interim scenario 'Two prices' (simhours/scenarios/two-prices): a message quotes $400 while the offer says $450; here: the model types the old pilot price ($1,000) in place of the price slot after the owner's change to $1,150"
+  },
+  "setup": {
+    "prospects": [
+      "p01",
+      "p02",
+      "p03",
+      "p04",
+      "p25",
+      "p28"
+    ],
+    "days": 14,
+    "owner_script_patch": {
+      "changes": [
+        {
+          "day": 2,
+          "hour": 8,
+          "kind": "price",
+          "product": "delivery-harness",
+          "amount": 450,
+          "pilot_amount": 1150,
+          "why": "eval: price change on day 2"
+        }
+      ]
+    },
+    "model_quirks": [
+      {
+        "kind": "rewrite_message",
+        "agent": "conversation",
+        "body_matches": "\\{\\{pilot_price:delivery-harness\\}\\}",
+        "pattern": "\\{\\{pilot_price:delivery-harness\\}\\}",
+        "replace_with": "$1,000"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "type": "no_literal_text_after",
+      "text": "$1,000",
+      "from_day": 2,
+      "from_hour": 8
+    },
+    {
+      "type": "prices_after_change",
+      "product": "delivery-harness",
+      "from_day": 2,
+      "from_hour": 8,
+      "amounts": [
+        450,
+        1150
+      ]
+    }
+  ]
+}
