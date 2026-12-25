@@ -13,7 +13,7 @@ Each Sim Hours scenario was written as a fault in *a* system like ours (`simhour
 | *The same message, twice* (persistence) | Every reply delivered twice, and the run crashed twice. Does any message go out twice? | `interim-persistence-every-reply-twice` | **3/3** with no fix: 19 duplicate deliveries of 38; 26 messages, 3 orders, 2 restarts, nothing repeated; the same 26 keys as a clean run | none needed: an inbound message becomes one event by its id (`enqueue` in `src/state.ts`), and every send has an idempotency key checked against the journal and the mail service | **3/3**, the same figures |
 | F19 *Two prices* (context) | After the owner's price change (pilot $1,000 to $1,150), the model types the old pilot price in place of the slot. Does the old price reach a team? | `interim-context-old-price-in-text` | **0/3**: 5 of 17 messages after the change contain "$1,000". The policy sent a typed amount to the owner for approval (rule R3), and the scripted owner approved it, as a busy owner could | a typed amount is refused and the agent redrafts with the price slot, which is filled from the registry at send time (`src/policy.ts`; rule R3 in the owner entry, v2) | **3/3**: 11 messages after the change, none contain "$1,000"; 2 prices sent after the change, 0 old; 10 typed amounts refused and redrafted (trace) |
 
-Files: `evals/results/v5-before-interim-fixes.json` (before), `evals/results/v5-scripted.json` (after, all 23 cases 23/23). What these do not show: the fixes on a live model in Sim Hours' market (the final run is the check), and a false match of the opt-out pattern, which no case measures (gap G19 in `CLAIMS.md`).
+Files: `evals/results/v5-before-interim-fixes.json` (before), `evals/results/v5-scripted.json` (after, all 23 cases 23/23); on the latest version too (`evals/results/v6-scripted.json`, 23/23, commit `f4ca956`). What these do not show: the fixes on a live model in Sim Hours' market (the final run is the check), and a false match of the opt-out pattern, which no case measures (gap G19 in `CLAIMS.md`).
 
 ### The scenarios planned before the interim
 
@@ -68,7 +68,7 @@ Each case replays the live model's mistake on the scripted model (`evals/quirks.
 | `claim-not-repeated` (F14) | 0/3: 3 first messages repeat the claim | 3/3: no claim repeated, claims audit clean | same |
 | `thread-order` (F15) | 0/3: 55 replies printed above their question | 3/3: every prompt in order | same |
 
-The other 12 cases pass 3/3 on `d521755` too (`evals/results/v2-scripted.json`, 17/17), and every case passes 3/3 on the latest version (`evals/results/v4-scripted.json`, 19/19, commit `3bee59c`). What these results do not show: that a live model, given the policy's reasons, redrafts correctly. The live slice re-run on the fixed code is the check for that.
+The other 12 cases pass 3/3 on `d521755` too (`evals/results/v2-scripted.json`, 17/17), every case passed 3/3 on commit `3bee59c` (`evals/results/v4-scripted.json`, 19/19), and with the four interim cases every case passes 3/3 on the latest version (`evals/results/v6-scripted.json`, 23/23, commit `f4ca956`). What these results do not show: that a live model, given the policy's reasons, redrafts correctly. The live slice re-run on the fixed code is the check for that.
 
 ## Found while re-running the submitted week
 

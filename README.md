@@ -80,7 +80,7 @@ npm run export -- --runtime runtime/scripted --submit
 Run the evals k times each and score pass^k:
 
 ```bash
-npm run evals -- --mode scripted --k 3 --label v4-scripted
+npm run evals -- --mode scripted --k 3 --label v6-scripted
 ```
 
 Check that every evidence file a product cites exists in a clone of the Week 2 repository at the cited commit:
