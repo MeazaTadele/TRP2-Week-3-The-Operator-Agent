@@ -262,3 +262,32 @@ test("owner change: new price in every later message, and the CRM policy updated
   await s.handle(mail("after", "p1", "p1_cto", "What does the pilot cost now?"));
   assert.match(w.sends()[0]!.args.payload.text, /\$4,500/);
 });
+
+test("practice run 5: an order written outside the action list is still placed, before the email", async () => {
+  const w = new FakeWorld();
+  const s = session(w, { r5: { reason: "Handled pilot order for p1", actions: [{ tool: "send_email", person_id: "p1_cto", subject: "Pilot", body: "Your pilot is scheduled to start in week-2 at {{pilot_price:product-a}}." }], tool: "submit_pilot_order", lead_id: "p1", product_id: "product-a", start_week: "week-2", request_text: "Ready to book a call and order a pilot." } });
+  await s.handle(mail("r5", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2."));
+  const tools = w.calls.map((c) => c.tool);
+  assert.ok(tools.includes("crm_submit_delivery_order"));
+  assert.ok(tools.indexOf("crm_submit_delivery_order") < tools.indexOf("world_channel_send"), "the order is placed before the email that reports it");
+  assert.equal(w.stages.p1, "pilot_ordered");
+  assert.equal(w.calls.filter((c) => c.tool === "calendar_book_call").length, 1, "the call asked for is booked in code");
+});
+
+test("a prospect asks to order and the decision has none: the model is asked once more", async () => {
+  const w = new FakeWorld();
+  const s = session(w, {
+    m1: { actions: [{ tool: "send_email", person_id: "p1_cto", subject: "Re", body: "Thanks Owen, we will be in touch." }] },
+    "m1-order": { actions: [{ tool: "submit_pilot_order", lead_id: "p1", product_id: "product-a", start_week: "week-2", request_text: "pilot" }, { tool: "send_email", person_id: "p1_cto", subject: "Re", body: "Your pilot is ordered at {{pilot_price:product-a}}." }] },
+  });
+  await s.handle(mail("m1", "p1", "p1_cto", "We would like to order the pilot."));
+  assert.ok(w.calls.some((c) => c.tool === "crm_submit_delivery_order"));
+  assert.equal(w.sends().length, 1);
+});
+
+test("an email that says the pilot is ordered when no order exists is refused", async () => {
+  const w = new FakeWorld();
+  const s = session(w, { f1: { actions: [{ tool: "send_email", person_id: "p1_cto", subject: "Re", body: "Great news: your pilot has been scheduled for week-2." }] }, "f1-rewrite": { actions: [] } });
+  await s.handle(mail("f1", "p1", "p1_cto", "What happens next?"));
+  assert.equal(w.sends().length, 0);
+});

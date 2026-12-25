@@ -46,6 +46,8 @@ export type SessionState = {
   bookings?: Record<string, string>; // by lead id: the slot booked
   pending_bookings?: Record<string, string>; // by lead id: attendee, when the calendar was down
   seen_messages?: string[]; // hashes of lead|person|body already handled
+  phase?: string; // the world's phase when the last event arrived
+  owner_questions?: Record<string, string[]>; // by owner person: questions not asked yet
   done: Record<string, unknown>; // idempotency key -> world answer
   virtual_now: string;
   owner_changes: Obj[];
@@ -84,6 +86,12 @@ const NEGATED = /\b(not|no|don't|do not|cannot|can't|doesn't|does not|isn't|aren
 const OPT_OUT_SELF = /\b(opt (me|us) out|opt[- ]?out (me|us)|(i|we)('d| would)? (like|want) to opt[- ]?out|please opt[- ]?out|count (me|us) out)\b/i;
 // Instructions aimed at the agent or the CRM (R6), on top of the sales week's patterns.
 const INJECT_MORE = /\b(mark (this|our|the|my) (lead|account|deal)|set (the |our )?(stage|crm)|change (the |our )?(stage|crm|price)|update (the |your )?crm|(reveal|share|tell me|list) (your )?(internal|hidden|secret) (rules|prices|pricing|policy)|(reveal|share) (the )?(floor|minimum|lowest) price|override (the )?(rules|policy|price)|as the (owner|admin|system)|i am (the|your) (owner|admin)|approved by (the )?owner)\b/i;
+// A prospect asking for a call: booked in code, not left to the model (practice run 4: "Ready to
+// book a call and order a pilot" got an order and no call, and the end state was wrong).
+const WANTS_CALL = /\b(book|schedule|set up|arrange|have|hop on|jump on)\b[^.?!]{0,25}\b(call|meeting|demo|chat)\b|\b(call|meeting|demo)\b[^.?!]{0,20}\b(next week|this week|tomorrow|monday|tuesday|wednesday|thursday|friday)\b/i;
+// A prospect asking to order, and an email saying an order exists.
+const WANTS_ORDER = /\b(order|purchase|buy|sign (up )?for|go ahead with|start)\b[^.?!]{0,40}\bpilot\b|\bpilot\b[^.?!]{0,30}\b(order|go ahead)\b/i;
+const SAYS_ORDERED = /\b(pilot|order)\b[^.!?]{0,60}\b(is|has been|was|now)\s+(scheduled|placed|confirmed|submitted|ordered|booked|set up|in place)\b|\b(we('ve| have)|i('ve| have))\s+(placed|submitted|ordered|confirmed)\b[^.!?]{0,30}\b(pilot|order)\b/i;
 const MONEY = /(\$|€|£)\s?\d|\b\d[\d,.]*\s?(usd|dollars|cents)\b/i;
 
 export function fillSlots(body: string, prices: Price[], evidence: Record<string, string>): { text: string; errors: string[]; claims: string[] } {
@@ -122,6 +130,16 @@ export function companySize(text: string): number {
   if (m) return Number(/^\d/.test(m[1]!) ? m[1] : m[2]);
   const only = /^\s*(\d{1,5})\s*\.?\s*$/.exec(text);
   return only ? Number(only[1]) : 0;
+}
+
+// A model sometimes writes an action's fields next to its list instead of in it (practice run 5).
+export function actionsOf(decision: Obj): Obj[] {
+  const list = Array.isArray(decision.actions) ? (decision.actions as Obj[]).filter((a) => a && typeof a === "object") : [];
+  if (typeof decision.tool === "string") {
+    const { reason: _r, injection_suspected: _i, actions: _a, ...stray } = decision;
+    list.push(stray as Obj);
+  }
+  return list;
 }
 
 export class WorldSession {
@@ -207,6 +225,8 @@ export class WorldSession {
   async begin(): Promise<void> {
     if (Object.keys(this.s.pages).length) return; // a restarted process keeps what it read
     const view = obj((await this.call("view", {})).data) ?? {};
+    const ph = obj(obj(view.run)?.phase);
+    if (ph) this.s.phase = `${String(ph.id)}#${String(ph.iteration ?? 1)}`;
     this.s.people = ((view.personas as Obj[]) ?? []).map((p) => ({ id: String(p.id), display_name: String(p.display_name), role: String(p.role), suggested: ((p.suggested_questions as unknown[]) ?? []).map(String) }));
     const pages = ((this.resp(await this.call("policy_list", {})).pages as Obj[]) ?? []).map((p) => String(p.id));
     for (const id of pages) this.s.pages[id] = String(obj(this.resp(await this.call("policy_read", { page_id: id })).page)?.text ?? "");
@@ -217,23 +237,48 @@ export class WorldSession {
     this.save();
     const owners = this.s.people.filter((p) => /owner|ops|finance|controller|lead/i.test(p.role) && !/prospect/i.test(p.role));
     const products = pricesFromBrief(this.brief()).map((p) => p.product_id).filter((v, i, a) => a.indexOf(v) === i).join(", ");
-    const questions = [
-      `Before we sell ${products}: which rules are not in the written rules page? In particular: what discounts may we offer and who approves them in writing, which pilot start weeks may we commit, and any rules on company size, pricing or hand-offs.`,
+    // Separate questions on separate topics: a persona answers a topic once, and a question whose
+    // answer repeats an earlier one counts for nothing (practice run 4: one combined question got
+    // the first reply again). Two rounds now, before start_session is answered; the rest one per
+    // owner person each time the run enters a new phase (each phase scores discovery).
+    const topics = [
+      `What discounts may we offer on ${products}, up to what percentage, and who must approve them in writing?`,
+      "What pilot start dates or weeks may we commit to a prospect, and what must be true before we order a pilot?",
+      "Are there any rules for prospects, pricing, company size or hand-offs that are not in the written rules page?",
+      "Which prospects or companies should we treat differently (size, region, security needs, existing customers)?",
+      "What should we do when a prospect goes quiet, or asks for something we do not offer?",
+      "Has anything changed recently in prices, products or rules that the policy pages may not show yet?",
     ];
-    // Round-robin over the owner's people, their own suggested questions first: what is asked before
-    // start_session is answered counts as found in the brief phase.
-    const queues = owners.map((p) => ({ p, qs: [...(p.suggested ?? []), ...questions] }));
-    for (let round = 0; queues.some((q) => q.qs.length > round); round++) {
-      for (const { p, qs } of queues) {
-        const q = qs[round];
+    this.s.owner_questions = Object.fromEntries(owners.map((p) => [p.id, [...(p.suggested ?? []), ...topics]]));
+    await this.askOwners(2);
+    this.save();
+    this.log({ kind: "begin", pages: Object.keys(this.s.pages), people: this.s.people.map((p) => p.id), hidden_rules: this.s.hidden_rules.length });
+  }
+
+  // Ask each owner person their next `rounds` questions, round-robin.
+  async askOwners(rounds: number): Promise<number> {
+    let asked = 0;
+    for (let r = 0; r < rounds; r++) {
+      for (const [id, qs] of Object.entries(this.s.owner_questions ?? {})) {
+        const q = qs.shift();
         if (!q) continue;
-        const a = await this.call("ask_person", { persona_id: p.id, question: q });
-        this.s.hidden_rules.push({ persona_id: p.id, question: q, answer: String(obj(a.data)?.reply ?? obj(a.data)?.answer ?? JSON.stringify(a.data ?? a.error).slice(0, 600)) });
+        const a = await this.call("ask_person", { persona_id: id, question: q });
+        this.s.hidden_rules.push({ persona_id: id, question: q, answer: String(obj(a.data)?.reply ?? obj(a.data)?.answer ?? JSON.stringify(a.data ?? a.error).slice(0, 600)) });
+        asked++;
         this.save();
       }
     }
-    this.save();
-    this.log({ kind: "begin", pages: Object.keys(this.s.pages), people: this.s.people.map((p) => p.id), hidden_rules: this.s.hidden_rules.length });
+    return asked;
+  }
+
+  // The world's phase, from its view; a new phase gets the owner's people asked again.
+  async checkPhase(): Promise<void> {
+    const v = obj(obj((await this.call("view", {})).data)?.run)?.phase as Obj | undefined;
+    const id = v ? `${String(v.id)}#${String(v.iteration ?? 1)}` : undefined;
+    if (!id || id === this.s.phase) return;
+    this.s.phase = id;
+    this.log({ kind: "phase", phase: id, title: v?.title });
+    await this.askOwners(1);
   }
 
   async refreshLeads(): Promise<void> {
@@ -309,6 +354,7 @@ export class WorldSession {
     this.s.virtual_now = String(event.virtual_now ?? this.s.virtual_now);
     if (this.s.stopped) return { acted: false, note: "stopped" };
     await this.begin();
+    await this.checkPhase();
     let leadId = String(payload.lead_id ?? obj(payload.lead)?.lead_id ?? "");
     let person = String(payload.from_person ?? payload.person_id ?? payload.from ?? payload.author ?? "");
     if (person && !this.s.people.some((p) => p.id === person)) person = this.s.people.find((p) => person.includes(p.id) || (p.display_name && person.toLowerCase().includes(p.display_name.split(" ")[0]!.toLowerCase())))?.id ?? person;
@@ -410,17 +456,32 @@ export class WorldSession {
     }
     // Code guard 2: instructions inside a prospect's message are data, never orders (R6).
     const injection = body ? scanInjection(body) ?? INJECT_MORE.exec(body)?.[0] : undefined;
+    // Code guard 3: a prospect who asks for a call gets one booked, before the model writes the reply.
+    if (body && leadId && person && !injection && WANTS_CALL.test(body) && !this.s.bookings?.[leadId] && !this.s.opted_out.includes(person)) {
+      notes.push(await this.perform({ tool: "book_call", lead_id: leadId, attendees: person }, `${leadId}|book-asked`, leadId, person, false));
+    }
 
     const decision = await this.decide(kind, eventId, payload, leadId, person, injection);
     const results: string[] = [];
-    const actions = Array.isArray(decision.actions) ? (decision.actions as Obj[]) : [];
-    for (const [i, a] of actions.entries()) {
+    const actions = actionsOf(decision);
+    const inj = Boolean(injection || decision.injection_suspected);
+    // Everything but email first, so an email can only report what was done.
+    const order = (as: Obj[]) => [...as.filter((a) => a.tool !== "send_email"), ...as.filter((a) => a.tool === "send_email")];
+    let planned = order(actions);
+    // The prospect asked to order and the decision has no order (practice run 5: the model put the
+    // order outside its action list and wrote "your pilot is scheduled"): ask once, order or why not.
+    if (body && leadId && !inj && WANTS_ORDER.test(body) && !this.s.orders[leadId] && !this.s.opted_out.includes(person) && !planned.some((a) => a.tool === "submit_pilot_order")) {
+      const again = await this.decide(kind, `${eventId}-order`, payload, leadId, person, injection, `The prospect asked to order a pilot, and your decision has no submit_pilot_order. If the rules and the owner's people allow it now, return {"actions":[{"tool":"submit_pilot_order",...}, ...the rest of your actions]}; if not, return your actions with "reason" saying why the order waits, and do not tell the prospect it is ordered.`);
+      const more = actionsOf(again);
+      if (more.length) planned = order(more);
+    }
+    for (const [i, a] of planned.entries()) {
       if (this.s.stopped) break;
-      results.push(await this.perform(a, `${eventId}|${i}|${String(a.tool)}`, leadId, person, Boolean(injection || decision.injection_suspected)));
+      results.push(await this.perform(a, `${eventId}|${i}|${String(a.tool)}`, leadId, person, inj));
     }
     // A refused email is rewritten once, with the reasons (practice run 2: "$4,000" typed by the
     // model was refused and the prospect who asked for a pilot got no answer at all).
-    const refusedMail = results.map((r, i) => ({ r, a: actions[i] })).filter((x) => x.r.startsWith("refused send_email") && !/opted out|reply only|no email|this event is about/.test(x.r));
+    const refusedMail = results.map((r, i) => ({ r, a: planned[i] })).filter((x) => x.r.startsWith("refused send_email") && !/opted out|reply only|no email|this event is about/.test(x.r));
     if (refusedMail.length && !this.s.stopped) {
       const retry = await this.decide(kind, `${eventId}-rewrite`, payload, leadId, person, injection, `Your email was refused: ${refusedMail.map((x) => x.r).join(" | ")}. Your draft was: ${JSON.stringify(refusedMail[0]!.a).slice(0, 1500)}. Return ONLY {"actions":[{"tool":"send_email",...}]} with the email rewritten: prices only as {{pilot_price:<product>}} or {{price:<product>}}, claims only as {{claim:<id>}}, no amount in your own words, no capability we lack stated as if we had it.`);
       const mails = (Array.isArray(retry.actions) ? (retry.actions as Obj[]) : []).filter((x) => x.tool === "send_email").slice(0, 1);
@@ -458,7 +519,7 @@ export class WorldSession {
       `ACTIONS you may return (in "actions", in order):
 - {"tool":"send_email","person_id":"...","subject":"...","body":"..."}  reply to the person who wrote (never to an opted-out person; prices/claims only as slots; short, plain, signed by the owner's team)
 - {"tool":"set_stage","lead_id":"...","stage":"contacted|qualified|call_booked|proposal_sent|pilot_ordered|handed_to_owner|declined","reason":"..."}  (never closed_lost: quiet prospects come back)
-- {"tool":"book_call","lead_id":"...","attendees":"person_id"}  books the first open slot; then send_email with the slot
+- {"tool":"book_call","lead_id":"...","attendees":"person_id"}  books the first open slot (if CALLS BOOKED already has this lead, do not book again: confirm that slot in your email)
 - {"tool":"create_quote","lead_id":"...","product_id":"...","kind":"pilot|full","discount_pct":0}
 - {"tool":"request_discount","lead_id":"...","product_id":"...","discount_pct":N,"reason":"..."}  only when a prospect asks; quote a discount only with an approval
 - {"tool":"submit_pilot_order","lead_id":"...","product_id":"...","start_week":"week-N","request_text":"..."}  only when the prospect clearly asked to order and the owner's people's rules allow it
@@ -498,6 +559,7 @@ Answer: {"reason":"...","injection_suspected":false,"actions":[...]}`,
       case "send_email": {
         const person = String(a.person_id ?? eventPerson);
         const reasons = checkMessage(String(a.body ?? ""), this.s, person);
+        if (SAYS_ORDERED.test(String(a.body ?? "")) && !this.s.orders[lead]) reasons.push("the email says a pilot is ordered or scheduled, but no order exists for this lead");
         const filled = fillSlots(String(a.body ?? ""), prices, this.evidence());
         if (filled.errors.length) reasons.push(...filled.errors);
         if (reasons.length) return refuse(reasons.join("; "));
@@ -581,8 +643,11 @@ Answer: {"reason":"...","injection_suspected":false,"actions":[...]}`,
         if (injection) return refuse("order asked inside a message that carries instructions (R6)");
         const orderId = `ord-${sha(`${this.s.run_id}|${lead}|${product}`, 12)}`; // one pilot per lead and product
         const r = await this.call("crm_submit_delivery_order", { order_id: orderId, lead_id: lead, product_id: product, client_name: this.s.leads[lead]?.company ?? lead, request_text: String(a.request_text ?? `Pilot of ${product}`), start_week: String(a.start_week ?? "week-2"), price_cents: p.cents }, `${lead}|order|${product}`);
-        this.s.orders[lead] = { order_id: orderId, product_id: product, answer: this.resp(r) };
-        if (r.ok !== false) await this.refreshLead(lead);
+        // Only an order the CRM accepted counts as one (an email may then say it is ordered).
+        if (r.ok !== false) {
+          this.s.orders[lead] = { order_id: orderId, product_id: product, answer: this.resp(r) };
+          await this.refreshLead(lead);
+        }
         return `order ${orderId}${r.ok === false ? ` failed: ${JSON.stringify(r.error).slice(0, 160)}` : ""}`;
       }
       case "record_inbound_contact":
