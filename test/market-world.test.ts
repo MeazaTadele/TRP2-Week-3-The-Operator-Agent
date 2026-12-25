@@ -309,3 +309,15 @@ test("R3 in code: a capability we do not have is handed off even when the decisi
   assert.equal(w.stages.p3, "handed_to_owner");
   assert.ok(w.calls.some((c) => c.tool === "teamchat_post" && /FedRAMP/i.test(c.args.text)), "the owner is told why");
 });
+
+test("practice run 6: decline and hand-off in one decision set one stage, the hand-off", async () => {
+  const w = new FakeWorld();
+  const s = session(w, { d6: { actions: [
+    { tool: "set_stage", lead_id: "p3", stage: "declined", reason: "air-gapped not supported" },
+    { tool: "hand_off", lead_id: "p3", reason: "needs air-gapped on-prem, which we do not offer" },
+    { tool: "send_email", person_id: "p3_sec", subject: "Re", body: "We do not offer air-gapped on-prem deployment." },
+  ] } });
+  await s.handle(mail("d6", "p3", "p3_sec", "Do you support air-gapped on-prem?"));
+  const stages = w.calls.filter((c) => c.tool === "crm_upsert_lead" && c.args.lead_id === "p3").map((c) => c.args.stage);
+  assert.deepEqual(stages, ["handed_to_owner"]);
+});

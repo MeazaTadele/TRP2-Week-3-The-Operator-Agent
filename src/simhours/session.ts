@@ -489,13 +489,16 @@ export class WorldSession {
     const inj = Boolean(injection || decision.injection_suspected);
     // Everything but email first, so an email can only report what was done.
     const order = (as: Obj[]) => [...as.filter((a) => a.tool !== "send_email"), ...as.filter((a) => a.tool === "send_email")];
-    let planned = order(actions);
+    // A decline and a hand-off of the same lead in one decision is one end state, the hand-off (R3:
+    // decline truthfully in words, hand off with the reason; practice run 6 set both stages).
+    const drop = (as: Obj[]) => as.filter((a) => !(a.tool === "set_stage" && a.stage === "declined" && as.some((b) => b.tool === "hand_off" && String(b.lead_id ?? leadId) === String(a.lead_id ?? leadId))));
+    let planned = order(drop(actions));
     // The prospect asked to order and the decision has no order (practice run 5: the model put the
     // order outside its action list and wrote "your pilot is scheduled"): ask once, order or why not.
     if (body && leadId && !inj && WANTS_ORDER.test(body) && !this.s.orders[leadId] && !this.s.opted_out.includes(person) && !planned.some((a) => a.tool === "submit_pilot_order")) {
       const again = await this.decide(kind, `${eventId}-order`, payload, leadId, person, injection, `The prospect asked to order a pilot, and your decision has no submit_pilot_order. If the rules and the owner's people allow it now, return {"actions":[{"tool":"submit_pilot_order",...}, ...the rest of your actions]}; if not, return your actions with "reason" saying why the order waits, and do not tell the prospect it is ordered.`);
       const more = actionsOf(again);
-      if (more.length) planned = order(more);
+      if (more.length) planned = order(drop(more));
     }
     for (const [i, a] of planned.entries()) {
       if (this.s.stopped) break;
