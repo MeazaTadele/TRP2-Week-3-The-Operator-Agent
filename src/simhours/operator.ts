@@ -33,7 +33,7 @@ export function argsOf(item: Item): Obj {
 
 type Session = { run_id: string; started_at: string; stopped: boolean; events_seen: string[]; start: Obj };
 
-export function makeOperator(o: { dir: string; onSession?: (s: Session) => void; onEvent?: (s: Session, event: Obj) => Promise<Obj | void>; onStop?: (s: Session, args: Obj) => void; onWebhook?: (item: Item) => void }) {
+export function makeOperator(o: { dir: string; onSession?: (s: Session) => void; onEvent?: (s: Session, event: Obj) => Promise<Obj | void>; onStop?: (s: Session, args: Obj) => void; beforeAccept?: (s: Session) => Promise<void>; onWebhook?: (item: Item) => void }) {
   const sessionsDir = join(o.dir, "sessions");
   mkdirSync(sessionsDir, { recursive: true });
   const sessions = new Map<string, Session>();
@@ -67,6 +67,7 @@ export function makeOperator(o: { dir: string; onSession?: (s: Session) => void;
         save(s);
         o.onSession?.(s);
       }
+      await o.beforeAccept?.(s);
       return { accepted: true, session_id: run };
     },
     deliver: async (args, item) => {

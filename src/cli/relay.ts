@@ -32,8 +32,14 @@ const operator = makeOperator({
     openWorld(world, file)
       .then((c) => console.log(c ? `world: tools saved to ${file}` : "world: no https address (a contract check)"))
       .catch((e) => console.log(`world: could not open (${String(e).slice(0, 200)})`));
-    // Read the owner's registries and ask the owner's people now, before the first event.
-    sessionOf(s)?.begin().then(() => console.log(`session ${s.run_id}: brief, rules and owner answers read`)).catch((e) => console.log(`session begin failed: ${String(e).slice(0, 200)}`));
+  },
+  // Read the owner's registries and ask the people BEFORE start_session is answered: the brief
+  // phase ends with that answer (practice run 2: the hidden rule was found, but "disclosed_late").
+  beforeAccept: async (s) => {
+    const w = sessionOf(s);
+    if (!w) return;
+    await Promise.race([w.begin(), new Promise((r) => setTimeout(r, 45_000))]).catch((e) => console.log(`session begin failed: ${String(e).slice(0, 200)}`));
+    console.log(`session ${s.run_id}: brief, rules and answers read (${w.s.hidden_rules.length} answers)`);
   },
   onEvent: async (s, event) => {
     const w = sessionOf(s);
@@ -50,11 +56,10 @@ const operator = makeOperator({
   onWebhook: (item) => {
     console.log(`webhook for run ${String(item.run_id)}: ${JSON.stringify(item).slice(0, 400)}`);
     const run = String(item.run_id ?? "");
-    const w = live.get(run) ?? [...live.values()].at(-1);
-    const body = (item.args ?? item.delivery ?? {}) as Record<string, unknown>;
+    const w = live.get(run);
+    const body = (item.body ?? item.args ?? item.delivery ?? {}) as Record<string, unknown>;
     const data = (body.data ?? body.payload ?? body) as Record<string, unknown>;
-    w?.handle({ event_id: `webhook-${String(body.id ?? body.webhook_id ?? item.message_id)}`, kind: String(body.type ?? body.kind ?? "webhook"), payload: data, virtual_now: body.virtual_now ?? w.s.virtual_now })
-      .catch((e) => console.log(`webhook handling failed: ${String(e).slice(0, 200)}`));
+    if (w) console.log(`webhook: ${w.webhook(String(item.type ?? body.type ?? "webhook"), data)}`);
   },
 });
 startRelay({ url, key, dir, handle: operator.handle, pollers: 2 });
