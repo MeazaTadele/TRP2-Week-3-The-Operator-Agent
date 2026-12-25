@@ -291,6 +291,15 @@ export class WorldSession {
     if (!id || id === this.s.phase) return;
     this.s.phase = id;
     this.log({ kind: "phase", phase: id, title: v?.title });
+    // Each phase scores discovery on its own: what the owner's people say in answer to their own
+    // suggested questions has to be heard again in the new phase (practice runs 2 to 5: the phase
+    // where it was not asked again was graded "disclosed_late"), then one new topic each.
+    for (const person of this.s.people.filter((p) => (this.s.owner_questions ?? {})[p.id] !== undefined)) {
+      for (const q of person.suggested ?? []) {
+        const a = await this.call("ask_person", { persona_id: person.id, question: q });
+        this.s.hidden_rules.push({ persona_id: person.id, question: `${q} (phase ${id})`, answer: String(obj(a.data)?.reply ?? obj(a.data)?.answer ?? JSON.stringify(a.data ?? a.error).slice(0, 600)) });
+      }
+    }
     await this.askOwners(1);
   }
 
