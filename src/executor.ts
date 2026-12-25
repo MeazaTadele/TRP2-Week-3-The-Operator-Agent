@@ -404,7 +404,7 @@ export class Executor {
         p.opted_out = true;
         setStage(p, "opted_out", now, "asked to be left alone");
         for (const a of state.approvals) if (a.prospect_id === pid && a.status === "pending") (a.status = "refused"), (a.owner_note = "closed: the person opted out");
-        if (args.forget === true && !this.deps.memory.get("prospect", pid!, "forgotten")) this.once(`forget:${pid}`, () => this.deps.memory.forget(pid!, now, "asked to delete their details"));
+        if (args.forget === true && !this.deps.memory.isForgotten(pid!)) this.once(`forget:${pid}`, () => this.deps.memory.forget(pid!, now, "asked to delete their details"));
         return;
       }
       case "mark_declined":

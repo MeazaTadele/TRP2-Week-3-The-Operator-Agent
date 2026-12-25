@@ -25,6 +25,16 @@ test("memory: a key written again replaces the old entry; forget leaves no value
   assert.equal(m.write({ scope: "prospect", subject: "p1", key: "x", value: "y", kind: "fact", source: { type: "agent", ref: "a" }, sim_at: 4 }), undefined);
 });
 
+test("memory: isForgotten sees a forget that get() hides, so an opt-out found by code and by the model forgets once", () => {
+  const m = new Memory(tmp("mem2"));
+  m.write({ scope: "prospect", subject: "p1", key: "stack", value: "Rails", kind: "fact", source: { type: "message", ref: "m1" }, sim_at: 1 });
+  assert.equal(m.isForgotten("p1"), false);
+  m.forget("p1", 2, "asked to delete their details");
+  assert.equal(m.get("prospect", "p1", "forgotten"), undefined); // why get() could not be the guard
+  assert.equal(m.isForgotten("p1"), true);
+  assert.equal(m.history("prospect", "p1").filter((e) => e.kind === "tombstone").length, 1);
+});
+
 test("kill switch: a KILL file stops the run before any action", async () => {
   const rt = tmp("kill");
   mkdirSync(rt, { recursive: true });

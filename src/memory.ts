@@ -56,6 +56,12 @@ export class Memory {
     return all.filter((e) => !replaced.has(e.id));
   }
 
+  // True once the subject was forgotten on request (its tombstone is in its history; get() no
+  // longer shows anything about it).
+  isForgotten(subject: string): boolean {
+    return this.history("prospect", subject).some((e) => e.kind === "tombstone");
+  }
+
   get(scope: Scope, subject: string, key: string): MemoryEntry | undefined {
     return this.current(scope, subject).filter((e) => e.key === key).at(-1);
   }

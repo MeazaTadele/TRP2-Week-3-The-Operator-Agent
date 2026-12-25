@@ -131,7 +131,7 @@ export async function runSalesWeek(opts: RunOptions): Promise<RunOutcome> {
             p.opted_out = true;
             setStage(p, "opted_out", event.at, `asked to be left alone ("${optOut.phrase}"), recorded by code`);
             for (const a of state!.approvals) if (a.prospect_id === p.id && a.status === "pending") (a.status = "refused"), (a.owner_note = "closed: the person opted out");
-            if (optOut.delete && !memory.get("prospect", p.id, "forgotten")) memory.forget(p.id, event.at, "asked to delete their details");
+            if (optOut.delete && !memory.isForgotten(p.id)) memory.forget(p.id, event.at, "asked to delete their details");
             tracer.write({ kind: "system", sim_at: event.at, sim_time: simTime(event.at), trigger: { event_id: event.id, type: event.type, prospect_id: p.id }, note: `opt-out found by code in the reply ("${optOut.phrase}")${optOut.delete ? "; their details are forgotten" : ""}` });
           }
         }
