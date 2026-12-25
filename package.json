@@ -17,6 +17,7 @@
     "evals": "node --env-file-if-exists=.env evals/run.ts",
     "test": "node --test test/*.test.ts",
     "export": "node src/cli/export.ts",
-    "relay": "node --env-file-if-exists=.env src/cli/relay.ts"
+    "relay": "node --env-file-if-exists=.env src/cli/relay.ts",
+    "simhours:grades": "node --env-file-if-exists=.env scripts/simhours-grades.ts"
   }
 }

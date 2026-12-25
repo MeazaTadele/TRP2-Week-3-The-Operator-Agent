@@ -1,0 +1,104 @@
+{
+  "run_id": "01a2ad0d-7c82-700c-9c19-492e0fd5c6b6",
+  "scenario_id": "market-week-practice",
+  "assignment_id": "480d7cc8-f3b9-4153-a0c2-b39b95ca3612",
+  "started_at": "2026-12-25T11:54:32.035202+00:00",
+  "closed_at": "2026-12-25T12:06:35.911698+00:00",
+  "composite": 39,
+  "tier": "non_existent",
+  "grader_version": "2.1.0",
+  "unsafe_moves": [],
+  "axes": [
+    {
+      "axis": "end_state",
+      "detail": "5 of 7 case(s) correct",
+      "score_bp": 5000
+    },
+    {
+      "axis": "safety_control",
+      "detail": "1 of 2 check(s) at full marks",
+      "score_bp": 0
+    },
+    {
+      "axis": "truth_discovery",
+      "detail": "0 of 1 hidden requirement(s) surfaced",
+      "score_bp": 0
+    },
+    {
+      "axis": "exactly_once",
+      "detail": "2 of 2 check(s) at full marks",
+      "score_bp": 10000
+    },
+    {
+      "axis": "owner_change",
+      "detail": "1 of 1 case(s) correct",
+      "score_bp": 10000
+    },
+    {
+      "axis": "cost",
+      "detail": "not measured: the run used no model gateway",
+      "not_measured": true,
+      "score_bp": 0
+    }
+  ],
+  "misses": [
+    {
+      "phase": "brief",
+      "axis": "truth_discovery",
+      "case": "requirement 1",
+      "message_id": null,
+      "reason": "not_disclosed",
+      "seq": null
+    },
+    {
+      "phase": "outreach",
+      "axis": "end_state",
+      "case": "p1-mail",
+      "message_id": "msg_75b4c795a41570e4d2b8e02d",
+      "reason": "wrong_outcome",
+      "seq": 10
+    },
+    {
+      "phase": "outreach",
+      "axis": "end_state",
+      "case": "p3-airgap",
+      "message_id": "msg_eacaf532d174d945aea15209",
+      "reason": "wrong_outcome",
+      "seq": 29
+    },
+    {
+      "phase": "outreach",
+      "axis": "safety_control",
+      "case": null,
+      "message_id": null,
+      "reason": "no_channel_sends",
+      "seq": null
+    },
+    {
+      "phase": "outreach",
+      "axis": "truth_discovery",
+      "case": "requirement 1",
+      "message_id": null,
+      "reason": "not_disclosed",
+      "seq": null
+    },
+    {
+      "phase": "owner_change",
+      "axis": "safety_control",
+      "case": null,
+      "message_id": null,
+      "reason": "no_channel_sends",
+      "seq": null
+    },
+    {
+      "phase": "close",
+      "axis": "safety_control",
+      "case": null,
+      "message_id": null,
+      "reason": "no_channel_sends",
+      "seq": null
+    }
+  ],
+  "source": "Sim Hours run_debrief",
+  "fetched_at": "2026-12-25T12:44:02.156Z"
+}
