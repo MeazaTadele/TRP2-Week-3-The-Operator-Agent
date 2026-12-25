@@ -1,9 +1,9 @@
 {
-  "run_id": "run-scripted-s7-mxxmxym9",
+  "run_id": "run-scripted-s7-my2j4xtt",
   "mode": "scripted",
   "seed": 7,
   "clock": 39990,
-  "step": 712,
+  "step": 714,
   "queue": [
     {
       "id": "defer:order:pilot-p28:live|pilot|0|send_message:40860",
@@ -1561,7 +1561,7 @@
         {
           "at": 10832,
           "stage": "opted_out",
-          "why": "asked to be left alone"
+          "why": "asked to be left alone (\"take me off\"), recorded by code"
         }
       ],
       "product_id": "delivery-harness",
@@ -1603,7 +1603,7 @@
         {
           "at": 12133,
           "stage": "opted_out",
-          "why": "asked to be left alone"
+          "why": "asked to be left alone (\"take me off\"), recorded by code"
         }
       ],
       "product_id": "delivery-harness",

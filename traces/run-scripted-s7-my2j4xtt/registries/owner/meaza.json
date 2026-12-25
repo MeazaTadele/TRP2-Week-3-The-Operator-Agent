@@ -1,6 +1,6 @@
 {
   "id": "meaza",
-  "version": 2,
+  "version": 3,
   "name": "Meaza (developer and owner)",
   "contact": "owner@sandbox.test",
   "goal": {
@@ -52,7 +52,7 @@
     },
     {
       "id": "R3",
-      "text": "A price is quoted only from the product entry (through the {{price}} or {{pilot_price}} slot). A message that writes any other amount waits for the owner.",
+      "text": "A price is quoted only from the product entry (through the {{price}} or {{pilot_price}} slot). A message that types an amount itself is refused, and the agent writes it again with the slot (interim scenario \"Two prices\": an old price typed after a change was approved and sent).",
       "owner": "meaza",
       "scope": {
         "kind": "business"
@@ -237,6 +237,12 @@
     },
     {
       "version": 2,
+      "at": "2026-12-25",
+      "by": "meaza",
+      "why": "R3: a typed amount is refused and redrafted with the slot instead of waiting for approval (interim scenario Two prices, eval interim-context-old-price-in-text; draft: Meaza to confirm)."
+    },
+    {
+      "version": 3,
       "at": "sim day 10 8:00",
       "by": "owner",
       "why": "Two follow-ups felt pushy; one is enough."

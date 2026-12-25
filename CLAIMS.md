@@ -43,6 +43,8 @@
 | G16 | The fixes for the live failures F11 to F15 are shown on the scripted model replaying each live mistake (`FAILURES.md`, before and after). Whether a live model redrafts correctly after a refusal is shown only by the live slice re-run, on 6 teams. |
 | G17 | The lead's weekly forecast is made on Monday at 08:00, before that week's new teams are found, so it undercounts (week 1: forecast 0, actual 10; `RESULTS.md`). It learns a booking rate from each week, but not when teams arrive. |
 | G18 | The submitted sales week ran on the scripted model, so its cost figures are all zero; live costs are only in the live slice (`traces/run-live-*`). |
+| G19 | Opt-outs are now found by a fixed pattern in code as well as by the model (F18). No case measures how often it matches a reply that was not an opt-out; the pattern is written to err towards not writing again. |
+| G20 | When the kill switch goes on, a decision none of whose actions ran is dropped and made again after the resume (F17). A decision some of whose actions already ran is still finished after the resume, so one action of a half-done decision can run after a kill. |
 
 ## A note to the owner
 

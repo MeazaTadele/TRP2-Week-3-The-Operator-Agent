@@ -369,7 +369,6 @@
 {"key":"order:pilot-p02:live|pilot|0|send_message","status":"done","tool":"send_message","at":10710,"result":{"message_id":"out-fa96c9193d8f"}}
 {"key":"reply:in-p23-03ed3c58|conversation|0|mark_opt_out","status":"pending","tool":"mark_opt_out","at":10832}
 {"key":"reply:in-p23-03ed3c58|conversation|0|mark_opt_out","status":"done","tool":"mark_opt_out","at":10832,"result":{"ok":true}}
-{"key":"forget:p23","status":"done","tool":"internal","at":10832}
 {"key":"reply:in-p23-03ed3c58|conversation|mem|0","status":"done","tool":"internal","at":10832}
 {"key":"reply:in-p28-74ac1969|injection-notice","status":"done","tool":"internal","at":10873}
 {"key":"reply:in-p28-74ac1969|conversation|0|book_call","status":"pending","tool":"book_call","at":10873}
@@ -426,7 +425,6 @@
 {"key":"reply:in-p25-5d258abb|conversation|1|send_message","status":"done","tool":"send_message","at":12114,"result":{"message_id":"out-38d14d0f73e5"}}
 {"key":"reply:in-p24-a7d3f053|conversation|0|mark_opt_out","status":"pending","tool":"mark_opt_out","at":12133}
 {"key":"reply:in-p24-a7d3f053|conversation|0|mark_opt_out","status":"done","tool":"mark_opt_out","at":12133,"result":{"ok":true}}
-{"key":"forget:p24","status":"done","tool":"internal","at":12133}
 {"key":"reply:in-p24-a7d3f053|conversation|mem|0","status":"done","tool":"internal","at":12133}
 {"key":"reply:in-p26-c7d63468|conversation|0|send_message","status":"pending","tool":"send_message","at":12239}
 {"key":"reply:in-p26-c7d63468|conversation|0|send_message","status":"done","tool":"send_message","at":12239,"result":{"message_id":"out-3ff4dcfdef31"}}
