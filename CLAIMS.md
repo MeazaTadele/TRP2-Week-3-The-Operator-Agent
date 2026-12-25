@@ -37,7 +37,7 @@
 | G10 | The interim scenarios are not authored in Sim Hours yet; `FAILURES.md` lists the planned ones and the eval case standing for each. |
 | G11 | Forgetting a person clears their memory file, but the traces (`prompts/`) and the sandbox mail keep the text, as evidence of the run. |
 | G12 | Research reads a public profile from `market/prospects.json`; there is no real search for teams. |
-| G13 | The prices, the goal, the rules and the voice are draft values chosen to run the simulation; the owner has not confirmed them. |
+| G13 | The prices, the discount, the goal and the 15 rules were chosen as drafts to run the simulation and confirmed by the owner on 25 Dec 2026 (DECISIONS.md D12); the voice (signature, banned phrases) was not part of that confirmation. |
 | G14 | Failures F1 to F10 in `FAILURES.md` were fixed before any run was kept, so they have no before-and-after results; F3, F7 and F8 have no test of their own. |
 | G15 | The full sales week has been run with the scripted model; live models (Groq free tier) have run only on a slice of the market, because the free tier's tokens-per-minute limit makes a full live week take hours. |
 | G16 | The fixes for the live failures F11 to F15 are shown on the scripted model replaying each live mistake (`FAILURES.md`, before and after). Whether a live model redrafts correctly after a refusal is shown only by the live slice re-run, on 6 teams. |
