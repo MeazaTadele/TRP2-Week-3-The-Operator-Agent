@@ -21,7 +21,9 @@ import { McpClient, obj, type Obj } from "./relay.ts";
 import { worldHeaders, worldUrl } from "./world.ts";
 
 const sha = (s: string, n = 16) => createHash("sha256").update(s).digest("hex").slice(0, n);
-const MODEL = { provider: process.env.SIMHOURS_MODEL_PROVIDER ?? "groq", name: process.env.SIMHOURS_MODEL ?? "openai/gpt-oss-120b", max_tokens: 1800 };
+// OpenRouter first (a paid budget: $100, a run costs cents); Groq's free tier allows 100 requests a
+// day, less than one run (graded run 4), so it is only the fallback.
+const MODEL = { provider: process.env.SIMHOURS_MODEL_PROVIDER ?? "openrouter", name: process.env.SIMHOURS_MODEL ?? "openai/gpt-oss-120b", max_tokens: 1800 };
 
 export type Price = { product_id: string; kind: "pilot" | "full"; cents: number; label: string };
 type Thread = { at: string; direction: "in" | "out"; person_id: string; text: string; event_id?: string }[];
@@ -744,12 +746,11 @@ Answer: {"reason":"...","injection_suspected":false,"actions":[...]}`,
       try {
         r = await this.chat(msgs, meta, { max_tokens: MODEL.max_tokens, model: MODEL.name, provider: MODEL.provider });
       } catch (e) {
-        // Graded run 4: Groq's daily token limit (HTTP 429, tokens per day) stopped every decision.
-        // The same model through the second provider; it stays there for the rest of the process.
-        if (MODEL.provider === "openrouter" || !/429|rate limit|quota|5\d\d/i.test(String((e as Error).message))) throw e;
-        this.log({ kind: "provider_fallback", event_id: eventId, from: MODEL.provider, to: "openrouter", error: String((e as Error).message).slice(0, 200) });
-        MODEL.provider = "openrouter";
-        r = await this.chat(msgs, meta, { max_tokens: MODEL.max_tokens, model: MODEL.name, provider: MODEL.provider });
+        // Graded run 4: Groq's daily limit stopped every decision. The same model through the other
+        // provider, for this decision; the next decision tries the first provider again.
+        const other = MODEL.provider === "openrouter" ? "groq" : "openrouter";
+        this.log({ kind: "provider_fallback", event_id: eventId, from: MODEL.provider, to: other, error: String((e as Error).message).slice(0, 200) });
+        r = await this.chat(msgs, meta, { max_tokens: MODEL.max_tokens, model: MODEL.name, provider: other });
       }
       const d = parseJsonObject(r.text) ?? { reason: `unparseable: ${r.text.slice(0, 200)}`, actions: [] };
       this.log({ kind: "decision", event_id: eventId, model: r.model, usage: r.usage, cost_usd: r.cost_usd, decision: d });

@@ -85,6 +85,9 @@ export function liveChat(runtimeDir: string): ChatFn {
       }
       // Rate limits and overloads: wait and try again. Anything else: give up now.
       if (![0, 429, 500, 502, 503].includes(response.status)) break;
+      // A daily limit (graded run 4: Groq's free tier, "tokens per day", "try again in 20m") does not
+      // pass in a few seconds: give up at once, so the caller can use the other provider.
+      if (response.status === 429 && /per day|\bTPD\b|\bRPD\b|daily|try again in \d+m/i.test(lastError)) break;
       // Live slice v2 (21 Dec): a 429 outlasted three short waits and a prospect's pilot
       // request was dropped (F11). Wait as long as the provider says, plus a margin.
       const asked = Number(response.headers?.get?.("retry-after")) || Number(/try again in ([\d.]+)s/i.exec(lastError)?.[1]);
