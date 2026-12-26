@@ -1,6 +1,6 @@
 // npm run relay: connects this operator agent to Sim Hours through the relay and answers the
 // operator contract (describe, start_session, deliver, status, stop). See src/simhours/.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { startRelay } from "../simhours/relay.ts";
@@ -49,6 +49,7 @@ const operator = makeOperator({
     console.log(`event ${String(event.event_id)} ${String(event.kind)}: ${String(r.note ?? "").slice(0, 200)}`);
     return r;
   },
+  isHandled: (s, id) => sessionOf(s)?.isHandled(id) ?? true,
   onStop: (s, args) => {
     sessionOf(s)?.stop(String(args.stop_id ?? ""), String(args.reason ?? ""));
     console.log(`session ${s.run_id}: STOPPED (${String(args.reason ?? "")})`);
@@ -76,4 +77,28 @@ const operator = makeOperator({
   },
 });
 startRelay({ url, key, dir, handle: operator.handle, pollers: 2 });
+
+// After a restart: an open run's events that were received but never finished are handled now, in
+// order (the run's state is on disk; only the queue in memory was lost).
+const sessions = join(dir, "sessions");
+if (existsSync(sessions)) {
+  for (const f of readdirSync(sessions).filter((x) => /^[0-9a-f-]+\.json$/.test(x))) {
+    try {
+      const s = JSON.parse(readFileSync(join(sessions, f), "utf8"));
+      if (s.stopped || Date.now() - Date.parse(s.started_at) > 3 * 3600_000) continue;
+      const w = sessionOf(s);
+      if (!w || w.s.stopped) continue;
+      const evf = join(sessions, f.replace(/\.json$/, ".events.jsonl"));
+      if (!existsSync(evf)) continue;
+      const pending = readFileSync(evf, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((e) => !w.isHandled(String(e.event_id)));
+      for (const e of pending) {
+        const event = (e.args?.event ?? e.args) as Record<string, unknown>;
+        console.log(`replay after restart: ${s.run_id} ${String(e.event_id)}`);
+        w.handle({ ...event, event_id: e.event_id }).then((r) => console.log(`replayed ${String(e.event_id)}: ${String(r.note ?? "").slice(0, 200)}`)).catch((err) => console.log(`replay failed: ${String(err).slice(0, 200)}`));
+      }
+    } catch (err) {
+      console.log(`replay check failed for ${f}: ${String(err).slice(0, 200)}`);
+    }
+  }
+}
 console.log(`relay: connected loop started (${url}); data in ${dir}`);

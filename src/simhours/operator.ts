@@ -33,7 +33,7 @@ export function argsOf(item: Item): Obj {
 
 type Session = { run_id: string; started_at: string; stopped: boolean; events_seen: string[]; start: Obj };
 
-export function makeOperator(o: { dir: string; onSession?: (s: Session) => void; onEvent?: (s: Session, event: Obj) => Promise<Obj | void>; onStop?: (s: Session, args: Obj) => void; beforeAccept?: (s: Session) => Promise<void>; onWebhook?: (item: Item) => void }) {
+export function makeOperator(o: { dir: string; onSession?: (s: Session) => void; onEvent?: (s: Session, event: Obj) => Promise<Obj | void>; onStop?: (s: Session, args: Obj) => void; beforeAccept?: (s: Session) => Promise<void>; onWebhook?: (item: Item) => void; isHandled?: (s: Session, eventId: string) => boolean }) {
   const sessionsDir = join(o.dir, "sessions");
   mkdirSync(sessionsDir, { recursive: true });
   const sessions = new Map<string, Session>();
@@ -76,10 +76,15 @@ export function makeOperator(o: { dir: string; onSession?: (s: Session) => void;
       const event = obj(args.event) ?? args;
       const eventId = String(event.event_id ?? event.id ?? args.event_id ?? args.idempotency_key ?? item.message_id ?? "");
       if (!s) return { accepted: true, duplicate: false, event_id: eventId, acted: false };
-      if (s.events_seen.includes(eventId)) return { accepted: true, duplicate: true, event_id: eventId };
-      s.events_seen.push(eventId);
-      save(s);
-      appendFileSync(file(run).replace(/\.json$/, ".events.jsonl"), JSON.stringify({ at: new Date().toISOString(), event_id: eventId, args }) + "\n");
+      // A repeat is answered as one only once the first copy was handled (or is being handled now):
+      // a copy received just before this machine restarted, and never handled, is handled again.
+      const seen = s.events_seen.includes(eventId);
+      if (seen && (o.isHandled?.(s, eventId) ?? true)) return { accepted: true, duplicate: true, event_id: eventId };
+      if (!seen) {
+        s.events_seen.push(eventId);
+        save(s);
+        appendFileSync(file(run).replace(/\.json$/, ".events.jsonl"), JSON.stringify({ at: new Date().toISOString(), event_id: eventId, args }) + "\n");
+      }
       if (s.stopped) return { accepted: true, acted: false, reason: "stopped by the kill switch" };
       // The deliver deadline is 60 s: past 50 s the answer is "deferred" and the work goes on.
       const work = o.onEvent?.(s, event) ?? Promise.resolve({});

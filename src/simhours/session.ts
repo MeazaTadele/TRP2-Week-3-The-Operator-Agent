@@ -48,6 +48,7 @@ export type SessionState = {
   pending_orders?: Record<string, Obj>; // by lead id: an order action the CRM could not take yet (outage, or waiting for the owner's approval)
   lead_sizes?: Record<string, number>; // by lead id: company size a prospect stated
   seen_messages?: string[]; // hashes of lead|person|body already handled
+  handled_events?: string[]; // event ids whose handling finished (a restart replays the others)
   phase?: string; // the world's phase when the last event arrived
   owner_questions?: Record<string, string[]>; // by owner person: questions not asked yet
   done: Record<string, unknown>; // idempotency key -> world answer
@@ -394,8 +395,25 @@ export class WorldSession {
   }
 
   // deliver: events are handled one at a time, in order of arrival.
+  // An event is marked handled only once its handling finished, so one that was queued or half
+  // done when this machine restarted is handled again after the restart (the machine restarted
+  // three times on 25 and 26 Dec; events in the queue were lost).
+  inflight = new Set<string>();
+  isHandled(id: string): boolean {
+    return this.inflight.has(id) || (this.s.handled_events ?? []).includes(id);
+  }
   handle(event: Obj): Promise<Obj> {
-    const p = this.queue.then(() => this.handleOne(event));
+    const id = String(event.event_id ?? "");
+    if (id && this.isHandled(id)) return Promise.resolve({ acted: true, duplicate: true, note: "already handled (same event_id)" });
+    if (id) this.inflight.add(id);
+    const p = this.queue.then(() => this.handleOne(event)).then((r) => {
+      if (id) {
+        (this.s.handled_events ??= []).push(id);
+        this.inflight.delete(id);
+        this.save();
+      }
+      return r;
+    });
     this.queue = p.catch(() => undefined);
     return p as Promise<Obj>;
   }

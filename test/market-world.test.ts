@@ -463,3 +463,13 @@ test("practice run 12: an order held back for an approval no rule asks for is pl
   assert.equal(w.stages.p1, "pilot_ordered");
   assert.ok(!w.calls.some((c) => c.tool === "crm_upsert_lead" && c.args.stage === "handed_to_owner"));
 });
+
+test("an event id is handled once; after a restart, one never finished is handled", async () => {
+  const w = new FakeWorld();
+  const s = session(w, { t1: { actions: [] } });
+  await s.handle({ event_id: "t1", kind: "tick", payload: {} });
+  const again = await s.handle({ event_id: "t1", kind: "tick", payload: {} });
+  assert.equal(again.duplicate, true);
+  assert.ok(s.isHandled("t1"));
+  assert.ok(!s.isHandled("t2"));
+});
