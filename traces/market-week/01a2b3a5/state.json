@@ -1,7 +1,7 @@
 {
  "run_id": "01a2b3a5-91ff-722c-a36d-84a0f61ab44f",
  "started_wall": "2026-12-26T18:38:22.779Z",
- "stopped": false,
+ "stopped": true,
  "brief": "Read policy page 'owner-brief', 'evidence-catalogue' and 'written-rules' via policy_read, check CRM leads via crm_list_leads, and talk to owner_ceo, owner_ops and owner_finance via ask_person before quoting or scheduling.",
  "goal": {
   "text": "Book qualified discovery calls and close policy-compliant Verified Change Delivery pilots across six B2B accounts.",
