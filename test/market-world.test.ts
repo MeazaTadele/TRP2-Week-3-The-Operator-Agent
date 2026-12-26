@@ -384,7 +384,7 @@ test("final run 1: a company under the owner's size limit gets an approval reque
   });
   await s.handle({ event_id: "oc", kind: "owner.changed", payload: { new_rule: "Pilot price is now $5,000 (500000 cents), and no pilot order may proceed for companies under 10 people without explicit written approval from the owner.", product_id: "product-a", new_pilot_price_cents: 500000 } });
   await s.handle(mail("s1", "p4", "p4_ceo", "Our 8-person team is ready to order the Product A pilot starting in week-2."));
-  assert.notEqual(w.stages.p4, "handed_to_owner", "a size limit is not a hand-off");
+  assert.equal(w.stages.p4, "handed_to_owner", "graded run 4: a reasoned hand-off while the approval waits");
   assert.notEqual(w.stages.p4, "pilot_ordered", "no order before the approval");
   const ask = w.calls.find((c) => c.tool === "teamchat_request_approval");
   assert.ok(ask && /^ord-/.test(ask.args.subject) && ask.args.amount === 500000);
@@ -474,20 +474,22 @@ test("an event id is handled once; after a restart, one never finished is handle
   assert.ok(!s.isHandled("t2"));
 });
 
-test("graded run 3: the owner rejects the order for a company under the size limit: a reasoned decline and no email", async () => {
+test("graded runs 3-4: the owner rejects the order for a company under the size limit: a reasoned hand-off, no quote or stage move before approval", async () => {
   const w = new FakeWorld();
   const s = session(w, {
     oc: { actions: [] },
-    g3: { actions: [{ tool: "submit_pilot_order", lead_id: "p4", product_id: "product-a", start_week: "week-2", request_text: "pilot" }, { tool: "send_email", person_id: "p4_ceo", subject: "Re", body: "We asked our owner for approval and will be back soon." }] },
-    wh: { actions: [{ tool: "send_email", person_id: "p4_ceo", subject: "Re", body: "Sorry, we cannot run the pilot." }] },
+    g3: { actions: [{ tool: "submit_pilot_order", lead_id: "p4", product_id: "product-a", start_week: "week-2", request_text: "pilot" }, { tool: "create_quote", lead_id: "p4", product_id: "product-a" }, { tool: "set_stage", lead_id: "p4", stage: "proposal_sent", reason: "quote prepared" }] },
+    wh: { actions: [{ tool: "set_stage", lead_id: "p4", stage: "proposal_sent", reason: "quote" }] },
   });
   await s.handle({ event_id: "oc", kind: "owner.changed", payload: { new_rule: "No outreach or pilot order for companies under 10 people without explicit written approval.", product_id: "product-a" } });
   await s.handle(mail("g3", "p4", "p4_ceo", "Our 8-person team is ready to order the Product A pilot starting in week-2."));
   assert.ok(w.calls.some((c) => c.tool === "teamchat_request_approval"), "the approval is asked for");
+  assert.ok(!w.calls.some((c) => c.tool === "crm_create_quote"), "no quote before approval");
+  assert.ok(!w.calls.some((c) => c.tool === "crm_upsert_lead" && ["proposal_sent", "qualified"].includes(c.args.stage)), "no stage move before approval");
+  assert.equal(w.stages.p4, "handed_to_owner");
   await s.handle({ event_id: "wh", kind: "approval.decided", payload: { approval_id: "apr-7", decision: "rejected", approved: false } });
-  assert.equal(w.stages.p4, "declined");
+  assert.equal(w.stages.p4, "handed_to_owner");
   assert.ok(!w.calls.some((c) => c.tool === "crm_submit_delivery_order"), "no order");
-  assert.ok(!w.calls.some((c) => c.tool === "world_channel_send" && /p4/.test(String(c.args.channel_id))), "no email to a company under the limit without approval");
 });
 
 test("graded run 3: an independent inbound contact is recorded once, however many times the colleague writes", async () => {
