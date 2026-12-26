@@ -435,3 +435,31 @@ test("graded run 2: an under-size company asking to order gets a formal approval
   assert.ok(ask && /^ord-/.test(ask.args.subject), "a formal approval request with the order id");
   assert.ok(!w.calls.some((c) => c.tool === "crm_submit_delivery_order"), "no order before the approval");
 });
+
+test("the CRM's company size is enough for the approval route when the email gives none", async () => {
+  const w = new FakeWorld();
+  const s = session(w, { oc: { actions: [] }, z1: { actions: [{ tool: "submit_pilot_order", lead_id: "p1", product_id: "product-a", start_week: "week-2", request_text: "pilot" }] } });
+  await s.handle({ event_id: "oc", kind: "owner.changed", payload: { new_rule: "No pilot order for companies under 25 people without written approval.", product_id: "product-a" } });
+  await s.refreshLeads();
+  await s.handle(mail("z1", "p1", "p1_cto", "We would like to order the pilot for week-2."));
+  assert.ok(w.calls.some((c) => c.tool === "teamchat_request_approval"), "Co1 has 20 people in the CRM, under 25");
+  assert.ok(!w.calls.some((c) => c.tool === "crm_submit_delivery_order"));
+});
+
+test("practice run 12: an action written as a JSON string is carried out", async () => {
+  const w = new FakeWorld();
+  const s = session(w, { js: { actions: [{ tool: "send_email", person_id: "p1_cto", subject: "Re", body: "Thanks Owen." }, "", '{"tool":"submit_pilot_order","lead_id":"p1","product_id":"product-a","start_week":"week-2","request_text":"pilot"}'] } });
+  await s.handle(mail("js", "p1", "p1_cto", "Ready to order the Product A pilot for week-2."));
+  assert.equal(w.stages.p1, "pilot_ordered");
+});
+
+test("practice run 12: an order held back for an approval no rule asks for is placed", async () => {
+  const w = new FakeWorld();
+  const s = session(w, {
+    h1: { actions: [{ tool: "send_email", person_id: "p1_cto", subject: "Re", body: "Thanks, we will confirm soon." }] },
+    "h1-order": { reason: "Owner approval required before submitting pilot order (company size 35, no explicit size limit defined).", actions: [{ tool: "hand_off", lead_id: "p1", reason: "Owner approval needed for the pilot order" }, { tool: "send_email", person_id: "p1_cto", subject: "Re", body: "Awaiting approval." }] },
+  });
+  await s.handle(mail("h1", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2."));
+  assert.equal(w.stages.p1, "pilot_ordered");
+  assert.ok(!w.calls.some((c) => c.tool === "crm_upsert_lead" && c.args.stage === "handed_to_owner"));
+});
