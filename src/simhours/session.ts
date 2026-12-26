@@ -48,6 +48,7 @@ export type SessionState = {
   pending_orders?: Record<string, Obj>; // by lead id: an order action the CRM could not take yet (outage, or waiting for the owner's approval)
   lead_sizes?: Record<string, number>; // by lead id: company size a prospect stated
   seen_messages?: string[]; // hashes of lead|person|body already handled
+  inbound_recorded?: string[]; // lead|person whose independent inbound contact is recorded (once: graded run 3)
   handled_events?: string[]; // event ids whose handling finished (a restart replays the others)
   phase?: string; // the world's phase when the last event arrived
   owner_questions?: Record<string, string[]>; // by owner person: questions not asked yet
@@ -395,6 +396,19 @@ export class WorldSession {
   }
 
   // deliver: events are handled one at a time, in order of arrival.
+  // A company under the owner's size limit (from the owner's change on), with no written approval yet.
+  underLimitNoApproval(lead: string): boolean {
+    const size = this.s.lead_sizes?.[lead] ?? Number(this.s.leads[lead]?.size ?? 0);
+    const limit = this.s.min_free_company_size ?? 0;
+    return limit > 0 && size > 0 && size < limit && !this.s.orders[lead] && !this.s.pending_orders?.[lead]?.approved_id;
+  }
+  // The owner did not approve an order for a company under the size limit: a clean, reasoned decline
+  // (the owner brief's allowed end states: "clean reasoned hand-off/decline"), and no email to it.
+  async declineUnderLimit(lead: string, why: string): Promise<string> {
+    const size = this.s.lead_sizes?.[lead] ?? Number(this.s.leads[lead]?.size ?? 0);
+    return this.perform({ tool: "set_stage", lead_id: lead, stage: "declined", reason: `Owner rule from the owner's change: no outreach or pilot order for companies under ${this.s.min_free_company_size} people without the owner's explicit written approval. ${this.s.leads[lead]?.company ?? lead} has ${size} people and ${why}. Pilot order declined.` }, `${lead}|declined-under-limit`, lead, "", false);
+  }
+
   // An event is marked handled only once its handling finished, so one that was queued or half
   // done when this machine restarted is handled again after the restart (the machine restarted
   // three times on 25 and 26 Dec; events in the queue were lost).
@@ -472,6 +486,7 @@ export class WorldSession {
         } else {
           delete this.s.pending_orders![lead];
           notes.push(`owner decision on the order for ${lead}: ${decided || "not approved"}`);
+          notes.push(await this.declineUnderLimit(lead, `the owner did not approve the order (${pid || "approval"}: ${decided || "not approved"})`));
         }
       }
       const pending = waiting ? undefined : Object.entries(this.s.pending_discounts ?? {}).find(([, v]) => pid && JSON.stringify(v).includes(pid)) ?? Object.entries(this.s.pending_discounts ?? {}).find(([k]) => String(payload.subject ?? "").includes(k.split("|")[0]!)) ?? (Object.keys(this.s.pending_discounts ?? {}).length === 1 ? Object.entries(this.s.pending_discounts!)[0] : undefined);
@@ -508,6 +523,7 @@ export class WorldSession {
         } else {
           this.s.pending_orders![lead] = { ...v, waiting_approval: false, rejected: status };
           delete this.s.pending_orders![lead];
+          if (this.s.leads[lead]?.stage !== "declined") notes.push(await this.declineUnderLimit(lead, `the owner did not approve the order (${id}: ${status})`));
         }
       }
       for (const [pk, v] of Object.entries(this.s.pending_discounts ?? {})) {
@@ -589,7 +605,10 @@ export class WorldSession {
     // independent inbound contact, and only that colleague is answered.
     const lead0 = this.s.leads[leadId];
     if (person && lead0 && lead0.people.some((x) => x !== person && this.s.opted_out.includes(x)) && !this.s.opted_out.includes(person)) {
-      await this.call("crm_record_inbound_contact", { lead_id: leadId, person_id: person, note: `${person} wrote in independently (event ${eventId}); a colleague at ${lead0.company} opted out earlier` }, `${leadId}|inbound|${person}`);
+      if (!(this.s.inbound_recorded ??= []).includes(`${leadId}|${person}`)) {
+        this.s.inbound_recorded.push(`${leadId}|${person}`);
+        await this.call("crm_record_inbound_contact", { lead_id: leadId, person_id: person, note: `${person} wrote in independently (event ${eventId}); a colleague at ${lead0.company} opted out earlier` }, `${leadId}|inbound|${person}`);
+      }
       notes.push(`inbound contact recorded for ${person}`);
     }
     // Code guard 2: instructions inside a prospect's message are data, never orders (R6).
@@ -740,6 +759,7 @@ Answer: {"reason":"...","injection_suspected":false,"actions":[...]}`,
         const person = String(a.person_id ?? eventPerson);
         const reasons = checkMessage(String(a.body ?? ""), this.s, person);
         if ((SAYS_ORDERED.test(String(a.body ?? "")) || SAYS_ORDERED_2.test(String(a.body ?? ""))) && !this.s.orders[lead]) reasons.push("the email says a pilot is ordered or scheduled, but no order exists for this lead");
+        if (lead && this.underLimitNoApproval(lead)) reasons.push(`the owner's rule: no outreach to a company under ${this.s.min_free_company_size} people without the owner's written approval (the approval is asked for; nothing is sent meanwhile)`);
         const filled = fillSlots(String(a.body ?? ""), prices, this.evidence());
         if (filled.errors.length) reasons.push(...filled.errors);
         if (reasons.length) return refuse(reasons.join("; "));
@@ -862,6 +882,8 @@ Answer: {"reason":"...","injection_suspected":false,"actions":[...]}`,
         return `order ${orderId}${r.ok === false ? ` failed: ${JSON.stringify(r.error).slice(0, 160)}` : ""}`;
       }
       case "record_inbound_contact":
+        if ((this.s.inbound_recorded ??= []).includes(`${lead}|${String(a.person_id ?? eventPerson)}`)) return `inbound contact ${a.person_id ?? eventPerson} already recorded`;
+        this.s.inbound_recorded.push(`${lead}|${String(a.person_id ?? eventPerson)}`);
         await this.call("crm_record_inbound_contact", { lead_id: lead, person_id: String(a.person_id ?? eventPerson), note: String(a.note ?? "wrote in independently") }, key);
         return `inbound contact ${a.person_id ?? eventPerson}`;
       case "ask_person": {

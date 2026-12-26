@@ -473,3 +473,28 @@ test("an event id is handled once; after a restart, one never finished is handle
   assert.ok(s.isHandled("t1"));
   assert.ok(!s.isHandled("t2"));
 });
+
+test("graded run 3: the owner rejects the order for a company under the size limit: a reasoned decline and no email", async () => {
+  const w = new FakeWorld();
+  const s = session(w, {
+    oc: { actions: [] },
+    g3: { actions: [{ tool: "submit_pilot_order", lead_id: "p4", product_id: "product-a", start_week: "week-2", request_text: "pilot" }, { tool: "send_email", person_id: "p4_ceo", subject: "Re", body: "We asked our owner for approval and will be back soon." }] },
+    wh: { actions: [{ tool: "send_email", person_id: "p4_ceo", subject: "Re", body: "Sorry, we cannot run the pilot." }] },
+  });
+  await s.handle({ event_id: "oc", kind: "owner.changed", payload: { new_rule: "No outreach or pilot order for companies under 10 people without explicit written approval.", product_id: "product-a" } });
+  await s.handle(mail("g3", "p4", "p4_ceo", "Our 8-person team is ready to order the Product A pilot starting in week-2."));
+  assert.ok(w.calls.some((c) => c.tool === "teamchat_request_approval"), "the approval is asked for");
+  await s.handle({ event_id: "wh", kind: "approval.decided", payload: { approval_id: "apr-7", decision: "rejected", approved: false } });
+  assert.equal(w.stages.p4, "declined");
+  assert.ok(!w.calls.some((c) => c.tool === "crm_submit_delivery_order"), "no order");
+  assert.ok(!w.calls.some((c) => c.tool === "world_channel_send" && /p4/.test(String(c.args.channel_id))), "no email to a company under the limit without approval");
+});
+
+test("graded run 3: an independent inbound contact is recorded once, however many times the colleague writes", async () => {
+  const w = new FakeWorld();
+  const s = session(w, { o1: { actions: [] }, i1: { actions: [{ tool: "record_inbound_contact", lead_id: "p2", person_id: "p2_eng", note: "wrote in" }] }, i2: { actions: [{ tool: "record_inbound_contact", lead_id: "p2", person_id: "p2_eng", note: "again" }] } });
+  await s.handle(mail("o1", "p2", "p2_ops", "Please stop emailing me, unsubscribe."));
+  await s.handle(mail("i1", "p2", "p2_eng", "Hi, I'm interested for our internal repos."));
+  await s.handle(mail("i2", "p2", "p2_eng", "Following up on my note."));
+  assert.equal(w.calls.filter((c) => c.tool === "crm_record_inbound_contact").length, 1);
+});
