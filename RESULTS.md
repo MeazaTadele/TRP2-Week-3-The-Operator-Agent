@@ -252,3 +252,7 @@ Total 0.0000 USD over 25 simulated days with agent work; 0.0000 USD per such day
 
 Source: `traces/run-scripted-s7-my2j4xtt/trace/steps.jsonl` (model.cost_usd of each agent step).
 
+
+## Sim Hours market week (the graded runs, 26 Dec 2026)
+
+The scores are Sim Hours' own grades, generated into `simhours/MARKET-RESULTS.md` from `simhours/market-runs/*.grade.json`; each graded run's log is in `traces/market-week/`. What each run showed and what changed after it: FAILURES.md F31–F44. What is still not known or not done: CLAIMS.md G21–G26.
