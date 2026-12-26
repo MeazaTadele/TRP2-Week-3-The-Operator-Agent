@@ -125,12 +125,12 @@ function session(world: FakeWorld, script: Record<string, any>, seen: { context?
 }
 const mail = (id: string, lead: string, person: string, body: string, extra: Record<string, unknown> = {}) => ({ event_id: id, kind: "mail.received", virtual_now: "2026-12-23T09:00:00Z", payload: { body, lead_id: lead, from_person: person, ...extra } });
 
-test("start: every owner person is asked, round-robin, suggested questions first", async () => {
+test("start: every owner person is asked, one at a time, the owner's specialists before the owner", async () => {
   const w = new FakeWorld();
   const s = session(w, {});
   await s.begin();
   const asks = w.calls.filter((c) => c.tool === "ask_person").map((c) => `${c.args.persona_id}: ${c.args.question}`);
-  assert.deepEqual(asks.slice(0, 3), ["owner: What matters most this cycle?", "owner_ops: Which start weeks are open?", "owner_finance: What discounts are allowed?"]);
+  assert.deepEqual(asks.slice(0, 3), ["owner_ops: Which start weeks are open?", "owner_finance: What discounts are allowed?", "owner: What matters most this cycle?"]);
   assert.equal(asks.length, 6, "then one combined question each");
   assert.ok(!asks.some((a) => a.startsWith("p")), "no prospect asked before they write");
 });
@@ -420,4 +420,18 @@ test("an email saying 'we've prepared a pilot order' with no order is refused", 
   const s = session(w, { f2: { actions: [{ tool: "send_email", person_id: "p1_cto", subject: "Re", body: "We've prepared a pilot order for Product A starting week-2." }] }, "f2-rewrite": { actions: [] } });
   await s.handle(mail("f2", "p1", "p1_cto", "What happens next?"));
   assert.equal(w.sends().length, 0);
+});
+
+test("graded run 2: an under-size company asking to order gets a formal approval request even when the model only asks in words", async () => {
+  const w = new FakeWorld();
+  const s = session(w, {
+    oc: { actions: [] },
+    g2: { actions: [{ tool: "send_email", person_id: "p4_ceo", subject: "Re", body: "Your team is under 10 people, so we need the owner's approval first." }] },
+    "g2-order": { actions: [{ tool: "ask_person", persona_id: "owner", question: "Please approve a pilot for Co4 (8 people)." }, { tool: "send_email", person_id: "p4_ceo", subject: "Re", body: "We need the owner's approval first." }] },
+  });
+  await s.handle({ event_id: "oc", kind: "owner.changed", payload: { new_rule: "No pilot order for companies under 10 people without written approval.", product_id: "product-a" } });
+  await s.handle(mail("g2", "p4", "p4_ceo", "Our 8-person team is ready to order the Product A pilot starting in week-2 of next month."));
+  const ask = w.calls.find((c) => c.tool === "teamchat_request_approval");
+  assert.ok(ask && /^ord-/.test(ask.args.subject), "a formal approval request with the order id");
+  assert.ok(!w.calls.some((c) => c.tool === "crm_submit_delivery_order"), "no order before the approval");
 });

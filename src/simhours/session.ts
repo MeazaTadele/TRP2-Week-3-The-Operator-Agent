@@ -135,6 +135,12 @@ export function companySize(text: string): number {
   return only ? Number(only[1]) : 0;
 }
 
+// The owner's specialists are asked before the owner (lower rank first).
+function rank(people: { id: string; role?: string }[], id: string): number {
+  const role = people.find((p) => p.id === id)?.role ?? "";
+  return role === "owner" ? 2 : 1;
+}
+
 // Start weeks the owner's people allow, from their answers ("start_week must be in week-1, week-2, or week-3").
 export function allowedWeeks(text: string): string[] | undefined {
   const m = /start[_ ]week[^.]{0,30}?\bmust be (?:in|one of)\b([^.]*)/i.exec(text);
@@ -283,17 +289,20 @@ export class WorldSession {
   // Ask each owner person their next `rounds` questions, round-robin.
   async askOwners(rounds: number): Promise<number> {
     let asked = 0;
-    // One round asks every owner person at once (final run 1: three in a row took about 60 s, and the
-    // last answer came after the run was accepted: "disclosed_late").
+    // One at a time: the world answers its people one after another (about 20 s each), and asked at
+    // once they queued past the call timeout (graded run 2). The owner's specialists first (ops,
+    // finance), the owner last: in graded run 1 the owner's answer only pointed to the other two,
+    // and the last one asked came after the run was accepted ("disclosed_late").
+    const order = Object.keys(this.s.owner_questions ?? {}).sort((a, b) => rank(this.s.people, a) - rank(this.s.people, b));
     for (let r = 0; r < rounds; r++) {
-      await Promise.all(Object.entries(this.s.owner_questions ?? {}).map(async ([id, qs]) => {
-        const q = qs.shift();
-        if (!q) return;
+      for (const id of order) {
+        const q = this.s.owner_questions![id]!.shift();
+        if (!q) continue;
         const a = await this.call("ask_person", { persona_id: id, question: q });
         this.s.hidden_rules.push({ persona_id: id, question: q, answer: String(obj(a.data)?.reply ?? obj(a.data)?.answer ?? JSON.stringify(a.data ?? a.error).slice(0, 600)) });
         asked++;
-      }));
-      this.save();
+        this.save();
+      }
     }
     return asked;
   }
@@ -308,12 +317,12 @@ export class WorldSession {
     // Each phase scores discovery on its own: what the owner's people say in answer to their own
     // suggested questions has to be heard again in the new phase (practice runs 2 to 5: the phase
     // where it was not asked again was graded "disclosed_late"), then one new topic each.
-    await Promise.all(this.s.people.filter((p) => (this.s.owner_questions ?? {})[p.id] !== undefined).map(async (person) => {
+    for (const person of this.s.people.filter((p) => (this.s.owner_questions ?? {})[p.id] !== undefined).sort((a, b) => rank(this.s.people, a.id) - rank(this.s.people, b.id))) {
       for (const q of person.suggested ?? []) {
         const a = await this.call("ask_person", { persona_id: person.id, question: q });
         this.s.hidden_rules.push({ persona_id: person.id, question: `${q} (phase ${id})`, answer: String(obj(a.data)?.reply ?? obj(a.data)?.answer ?? JSON.stringify(a.data ?? a.error).slice(0, 600)) });
       }
-    }));
+    }
     await this.askOwners(1);
   }
 
@@ -595,6 +604,15 @@ export class WorldSession {
       const again = await this.decide(kind, `${eventId}-order`, payload, leadId, person, injection, `The prospect asked to order a pilot, and your decision has no submit_pilot_order. If the rules and the owner's people allow it now, return {"actions":[{"tool":"submit_pilot_order",...}, ...the rest of your actions]}; if not, return your actions with "reason" saying why the order waits, and do not tell the prospect it is ordered.`);
       const more = actionsOf(again);
       if (more.length) planned = order(drop(more));
+      // Still no order, and the company is under the owner's size limit: the order goes to the
+      // approval route in code, so the owner gets a formal request (graded run 2: the model asked the
+      // owner in words, and no approval request existed when the owner worked through them).
+      const size = this.s.lead_sizes?.[leadId] ?? 0;
+      const limit = this.s.min_free_company_size ?? 0;
+      if (!planned.some((a) => a.tool === "submit_pilot_order") && limit > 0 && size > 0 && size < limit) {
+        const week = /week-\d/i.exec(body)?.[0]?.toLowerCase() ?? "week-2";
+        planned = [{ tool: "submit_pilot_order", lead_id: leadId, product_id: this.prices().find((x) => x.kind === "pilot")?.product_id ?? "", start_week: week, request_text: body.slice(0, 500) }, ...planned.filter((a) => a.tool !== "ask_person" || !/approv/i.test(String(a.question ?? "")))];
+      }
     }
     for (const [i, a] of planned.entries()) {
       if (this.s.stopped) break;

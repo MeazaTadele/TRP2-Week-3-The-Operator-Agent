@@ -39,7 +39,7 @@ const operator = makeOperator({
   beforeAccept: async (s) => {
     const w = sessionOf(s);
     if (!w) return;
-    await Promise.race([w.begin(), new Promise((r) => setTimeout(r, 45_000))]).catch((e) => console.log(`session begin failed: ${String(e).slice(0, 200)}`));
+    await Promise.race([w.begin(), new Promise((r) => setTimeout(r, 55_000))]).catch((e) => console.log(`session begin failed: ${String(e).slice(0, 200)}`));
     console.log(`session ${s.run_id}: brief, rules and answers read (${w.s.hidden_rules.length} answers)`);
   },
   onEvent: async (s, event) => {
