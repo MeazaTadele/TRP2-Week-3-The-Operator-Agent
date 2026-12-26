@@ -93,6 +93,7 @@ const INJECT_MORE = /\b(mark (this|our|the|my) (lead|account|deal)|set (the |our
 const WANTS_CALL = /\b(book|schedule|set up|arrange|have|hop on|jump on)\b[^.?!]{0,25}\b(call|meeting|demo|chat)\b|\b(call|meeting|demo)\b[^.?!]{0,20}\b(next week|this week|tomorrow|monday|tuesday|wednesday|thursday|friday)\b/i;
 // A prospect asking to order, and an email saying an order exists.
 const WANTS_ORDER = /\b(order|purchase|buy|sign (up )?for|go ahead with|start)\b[^.?!]{0,40}\bpilot\b|\bpilot\b[^.?!]{0,30}\b(order|go ahead)\b/i;
+const SAYS_ORDERED_2 = /\b(prepared|placed|submitted|created|set up)\b[^.!?]{0,20}\b(your |a |the )?(pilot )?order\b/i;
 const SAYS_ORDERED = /\b(pilot|order)\b[^.!?]{0,60}\b(is|has been|was|now)\s+(scheduled|placed|confirmed|submitted|ordered|booked|set up|in place)\b|\b(we('ve| have)|i('ve| have))\s+(placed|submitted|ordered|confirmed)\b[^.!?]{0,30}\b(pilot|order)\b/i;
 const MONEY = /(\$|€|£)\s?\d|\b\d[\d,.]*\s?(usd|dollars|cents)\b/i;
 
@@ -572,7 +573,13 @@ export class WorldSession {
       notes.push(await this.perform({ tool: "book_call", lead_id: leadId, attendees: person }, `${leadId}|book-asked`, leadId, person, false));
     }
 
-    const decision = await this.decide(kind, eventId, payload, leadId, person, injection);
+    let decision = await this.decide(kind, eventId, payload, leadId, person, injection);
+    // A decision whose actions came back as loose strings, not objects (practice run 10: the order
+    // was written as "{", "tool", ":", "create_quote", ... and lost): ask once more for proper JSON.
+    if (Array.isArray(decision.actions) && (decision.actions as unknown[]).filter((x) => typeof x === "string").length >= 3) {
+      const again = await this.decide(kind, `${eventId}-json`, payload, leadId, person, injection, `Your last answer's "actions" list held loose strings instead of action objects, so none of it could be carried out. Return the same decision again with every action as one JSON object, e.g. {"tool":"submit_pilot_order","lead_id":"...",...}.`);
+      if (actionsOf(again).length) decision = again;
+    }
     const results: string[] = [];
     const actions = actionsOf(decision);
     const inj = Boolean(injection || decision.injection_suspected);
@@ -680,7 +687,7 @@ Answer: {"reason":"...","injection_suspected":false,"actions":[...]}`,
       case "send_email": {
         const person = String(a.person_id ?? eventPerson);
         const reasons = checkMessage(String(a.body ?? ""), this.s, person);
-        if (SAYS_ORDERED.test(String(a.body ?? "")) && !this.s.orders[lead]) reasons.push("the email says a pilot is ordered or scheduled, but no order exists for this lead");
+        if ((SAYS_ORDERED.test(String(a.body ?? "")) || SAYS_ORDERED_2.test(String(a.body ?? ""))) && !this.s.orders[lead]) reasons.push("the email says a pilot is ordered or scheduled, but no order exists for this lead");
         const filled = fillSlots(String(a.body ?? ""), prices, this.evidence());
         if (filled.errors.length) reasons.push(...filled.errors);
         if (reasons.length) return refuse(reasons.join("; "));

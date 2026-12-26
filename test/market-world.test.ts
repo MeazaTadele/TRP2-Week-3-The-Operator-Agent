@@ -403,3 +403,21 @@ test("an approval.decided webhook for a waiting order places it with the approva
   await s.handle({ event_id: "wh", kind: "approval.decided", payload: { approval_id: "apr-7", status: "approved" } });
   assert.equal(w.calls.find((c) => c.tool === "crm_submit_delivery_order")?.args.approval_id, "apr-7");
 });
+
+test("practice run 10: actions written as loose strings get one more decision, and the order is placed", async () => {
+  const w = new FakeWorld();
+  const s = session(w, {
+    j1: { reason: "Handled", actions: [{ tool: "send_email", person_id: "p1_cto", subject: "Re", body: "We booked your call and will confirm the pilot." }, "{", "tool", ":", "submit_pilot_order", ",", "lead_id", ":", "p1", ",", "product_id", ":", "product-a", "}"] },
+    "j1-json": { actions: [{ tool: "submit_pilot_order", lead_id: "p1", product_id: "product-a", start_week: "week-2", request_text: "pilot" }, { tool: "send_email", person_id: "p1_cto", subject: "Re", body: "Your pilot is ordered at {{pilot_price:product-a}}." }] },
+  });
+  await s.handle(mail("j1", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2."));
+  assert.equal(w.stages.p1, "pilot_ordered");
+  assert.equal(w.calls.filter((c) => c.tool === "crm_submit_delivery_order").length, 1);
+});
+
+test("an email saying 'we've prepared a pilot order' with no order is refused", async () => {
+  const w = new FakeWorld();
+  const s = session(w, { f2: { actions: [{ tool: "send_email", person_id: "p1_cto", subject: "Re", body: "We've prepared a pilot order for Product A starting week-2." }] }, "f2-rewrite": { actions: [] } });
+  await s.handle(mail("f2", "p1", "p1_cto", "What happens next?"));
+  assert.equal(w.sends().length, 0);
+});
