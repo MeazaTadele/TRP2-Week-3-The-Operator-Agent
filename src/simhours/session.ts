@@ -50,6 +50,7 @@ export type SessionState = {
   pending_orders?: Record<string, Obj>; // by lead id: an order action the CRM could not take yet (outage, or waiting for the owner's approval)
   lead_sizes?: Record<string, number>; // by lead id: company size a prospect stated
   seen_messages?: string[]; // hashes of lead|person|body already handled
+  retry_events?: { event: Obj; tries: number }[]; // events whose decision failed, decided again on the next event
   inbound_recorded?: string[]; // lead|person whose independent inbound contact is recorded (once: graded run 3)
   handled_events?: string[]; // event ids whose handling finished (a restart replays the others)
   phase?: string; // the world's phase when the last event arrived
@@ -423,10 +424,22 @@ export class WorldSession {
   }
   handle(event: Obj): Promise<Obj> {
     const id = String(event.event_id ?? "");
+    // A prospect whose message got no usable decision is decided again on the next event (up to 3
+    // times in all), so nobody who wrote is left without an answer or a reason.
+    for (const old of (this.s.retry_events ?? []).splice(0)) {
+      if (this.s.stopped || this.isHandled(String(old.event.event_id))) continue;
+      if (old.tries >= 3) { this.log({ kind: "gave_up", event_id: old.event.event_id }); continue; }
+      void this.handle({ ...old.event, __tries: old.tries });
+    }
     if (id && this.isHandled(id)) return Promise.resolve({ acted: true, duplicate: true, note: "already handled (same event_id)" });
     if (id) this.inflight.add(id);
     const p = this.queue.then(() => { this.decisionFailed = false; return this.handleOne(event); }).then((r) => {
-      if (id && this.decisionFailed) this.inflight.delete(id);
+      if (id && this.decisionFailed) {
+        this.inflight.delete(id);
+        const { __tries, ...ev } = event as Obj & { __tries?: number };
+        (this.s.retry_events ??= []).push({ event: ev, tries: Number(__tries ?? 1) + 1 });
+        this.save();
+      }
       else if (id) {
         (this.s.handled_events ??= []).push(id);
         this.inflight.delete(id);
@@ -742,19 +755,37 @@ Answer: {"reason":"...","injection_suspected":false,"actions":[...]}`,
     try {
       const msgs = [{ role: "system", content: system }, { role: "user", content: ask ?? "Decide now. Answer with the JSON object only." }] as Parameters<ChatFn>[0];
       const meta = { agent_id: "operator", event: { id: eventId, type: kind }, data: {} } as Parameters<ChatFn>[1];
-      let r: Awaited<ReturnType<ChatFn>>;
-      try {
-        r = await this.chat(msgs, meta, { max_tokens: MODEL.max_tokens, model: MODEL.name, provider: MODEL.provider });
-      } catch (e) {
-        // Graded run 4: Groq's daily limit stopped every decision. The same model through the other
-        // provider, for this decision; the next decision tries the first provider again.
-        const other = MODEL.provider === "openrouter" ? "groq" : "openrouter";
-        this.log({ kind: "provider_fallback", event_id: eventId, from: MODEL.provider, to: other, error: String((e as Error).message).slice(0, 200) });
-        r = await this.chat(msgs, meta, { max_tokens: MODEL.max_tokens, model: MODEL.name, provider: other });
+      // A decision counts only when it finished normally and is a JSON object with an actions list
+      // (tutor's note, 26 Dec: a cut-off or unusable answer is a failure even when the call succeeds).
+      // Try: the first provider; the same again, told what was wrong, with a higher limit; the other
+      // provider (graded run 4: Groq's daily limit). If none is usable the decision fails, and the
+      // event is decided again later (never marked handled with nothing done).
+      const other = MODEL.provider === "openrouter" ? "groq" : "openrouter";
+      const tries: { provider: string; max_tokens: number; note?: string }[] = [
+        { provider: MODEL.provider, max_tokens: MODEL.max_tokens },
+        { provider: MODEL.provider, max_tokens: MODEL.max_tokens * 2, note: "Your last answer was cut off or was not one valid JSON object. Answer again with the JSON object only, short." },
+        { provider: other, max_tokens: MODEL.max_tokens * 2 },
+      ];
+      let lastProblem = "";
+      for (const t of tries) {
+        let r: Awaited<ReturnType<ChatFn>>;
+        try {
+          const m = t.note ? [...msgs, { role: "user", content: t.note }] as Parameters<ChatFn>[0] : msgs;
+          r = await this.chat(m, meta, { max_tokens: t.max_tokens, model: MODEL.name, provider: t.provider });
+        } catch (e) {
+          lastProblem = String((e as Error).message).slice(0, 200);
+          this.log({ kind: "decision_retry", event_id: eventId, provider: t.provider, problem: lastProblem });
+          continue;
+        }
+        const d = r.finish_reason === "length" ? undefined : parseJsonObject(r.text);
+        if (d && Array.isArray(d.actions)) {
+          this.log({ kind: "decision", event_id: eventId, model: r.model, provider: r.provider, usage: r.usage, cost_usd: r.cost_usd, decision: d });
+          return d;
+        }
+        lastProblem = r.finish_reason === "length" ? `cut off (finish_reason length)` : `unusable answer: ${r.text.slice(0, 160)}`;
+        this.log({ kind: "decision_retry", event_id: eventId, provider: t.provider, problem: lastProblem });
       }
-      const d = parseJsonObject(r.text) ?? { reason: `unparseable: ${r.text.slice(0, 200)}`, actions: [] };
-      this.log({ kind: "decision", event_id: eventId, model: r.model, usage: r.usage, cost_usd: r.cost_usd, decision: d });
-      return d;
+      throw new Error(`no usable decision: ${lastProblem}`);
     } catch (e) {
       this.log({ kind: "decision_failed", event_id: eventId, error: String((e as Error).message).slice(0, 300) });
       // Graded run 4: a failed decision is not "handled": the message stays unseen, and the event is

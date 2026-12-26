@@ -119,6 +119,7 @@ function session(world: FakeWorld, script: Record<string, any>, seen: { context?
     seen.context = messages[0].content;
     const s = script[meta.event.id];
     const answer = typeof s === "function" ? s(messages[0].content) : s ?? { actions: [] };
+    if (answer && answer.__raw !== undefined) return { text: answer.__raw, finish_reason: answer.__finish, usage: { input_tokens: 1, output_tokens: 1 }, model: "scripted", provider: "scripted", cost_usd: 0 };
     return { text: JSON.stringify(answer), usage: { input_tokens: 1, output_tokens: 1 }, model: "scripted", provider: "scripted", cost_usd: 0 };
   };
   return new WorldSession(dir, state, world as any, chat as any);
@@ -499,4 +500,27 @@ test("graded run 3: an independent inbound contact is recorded once, however man
   await s.handle(mail("i1", "p2", "p2_eng", "Hi, I'm interested for our internal repos."));
   await s.handle(mail("i2", "p2", "p2_eng", "Following up on my note."));
   assert.equal(w.calls.filter((c) => c.tool === "crm_record_inbound_contact").length, 1);
+});
+
+test("a cut-off model answer is not a decision: it is asked again and the prospect gets the reply (tutor's note, 26 Dec)", async () => {
+  for (const cut of [{ __raw: '{"reason":"reply","actions":[{"tool":"send_email","person_id":"p1_cto","subj', __finish: "length" }, { __raw: "Sure! I will write to Owen now.", __finish: "stop" }]) {
+    const w = new FakeWorld();
+    let n = 0;
+    const s = session(w, { cut1: () => (n++ === 0 ? cut : { reason: "reply", actions: [{ tool: "send_email", person_id: "p1_cto", subject: "Re", body: "Thanks Owen, here is what we can do." }] }) });
+    await s.handle(mail("cut1", "p1", "p1_cto", "What would a pilot look like for us?"));
+    assert.ok(w.calls.some((c) => c.tool === "world_channel_send" && /p1_cto/.test(String(c.args.channel_id))), `reply sent after a ${cut.__finish} answer`);
+  }
+});
+
+test("when no answer is usable, the event is not marked handled and is decided again on the next event", async () => {
+  const w = new FakeWorld();
+  let n = 0;
+  const s = session(w, { d1: () => (n++ < 3 ? { __raw: "...", __finish: "length" } : { reason: "reply", actions: [{ tool: "send_email", person_id: "p1_cto", subject: "Re", body: "Thanks Owen, here is what we can do." }] }), t1: { actions: [] } });
+  await s.handle(mail("d1", "p1", "p1_cto", "What would a pilot look like for us?"));
+  assert.ok(!s.isHandled("d1"), "not handled while no decision was usable");
+  assert.ok(!w.calls.some((c) => c.tool === "world_channel_send" && /p1_cto/.test(String(c.args.channel_id))));
+  await s.handle({ event_id: "t1", kind: "tick", payload: {} });
+  await new Promise((r) => setTimeout(r, 50));
+  assert.ok(w.calls.some((c) => c.tool === "world_channel_send" && /p1_cto/.test(String(c.args.channel_id))), "decided again on the next event");
+  assert.ok(s.isHandled("d1"));
 });

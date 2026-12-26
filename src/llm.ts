@@ -13,7 +13,7 @@ import { readJson, writeJson } from "./util.ts";
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 export type Usage = { input_tokens: number; output_tokens: number };
-export type ChatResult = { text: string; usage: Usage; model: string; provider: string; cost_usd: number | null };
+export type ChatResult = { text: string; usage: Usage; model: string; provider: string; cost_usd: number | null; finish_reason?: string };
 export type ChatMeta = { agent_id: string; event: unknown; data: Record<string, unknown> };
 export type ChatFn = (messages: ChatMessage[], meta: ChatMeta, options: { max_tokens: number; model: string; provider: string }) => Promise<ChatResult>;
 
@@ -61,10 +61,18 @@ export function liveChat(runtimeDir: string): ChatFn {
         signal: AbortSignal.timeout(90_000),
       }).catch((error: Error) => ({ ok: false, status: 0, json: async () => ({ error: { message: error.message } }) }) as unknown as Response);
       const body = (await response.json().catch(() => ({}))) as {
-        choices?: { message?: { content?: string } }[];
+        choices?: { message?: { content?: string }; finish_reason?: string }[];
         usage?: { prompt_tokens?: number; completion_tokens?: number };
         error?: { message?: string };
       };
+      // A cut-off answer comes back as a success; only finish_reason "length" (or no text) gives it
+      // away (tutor's note, 26 Dec). Ask again with a higher output limit.
+      if (response.ok && (body.choices?.[0]?.finish_reason === "length" || !body.choices?.[0]?.message?.content)) {
+        lastError = `cut off (finish_reason ${body.choices?.[0]?.finish_reason ?? "none"}, ${options.max_tokens} tokens)`;
+        options = { ...options, max_tokens: Math.min(6000, options.max_tokens * 2) };
+        if (attempt >= 3) break;
+        continue;
+      }
       if (response.ok) {
         const usage = { input_tokens: body.usage?.prompt_tokens ?? 0, output_tokens: body.usage?.completion_tokens ?? 0 };
         const price = tables.get(options.provider)?.prices[options.model];
@@ -73,6 +81,7 @@ export function liveChat(runtimeDir: string): ChatFn {
           usage,
           model: options.model,
           provider: options.provider,
+          finish_reason: body.choices?.[0]?.finish_reason,
           cost_usd: price ? usage.input_tokens * price.input_per_token + usage.output_tokens * price.output_per_token : null,
         };
       }
