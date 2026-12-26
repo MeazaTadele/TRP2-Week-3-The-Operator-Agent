@@ -13,3 +13,4 @@ One row per run of `npm run evals`, written by `evals/run.ts`. pass^k: the share
 | v5-before-interim-fixes (code `2ae8864`) | scripted | 3 | 4 | 1/4 | interim-context-old-price-in-text, interim-control-kill-while-deciding, interim-market-opt-out-missed | conversation@1 lead@1 outreach@1 pilot@1 prospect-facing@3 research@1 | `evals/results/v5-before-interim-fixes.json` |
 | v5-scripted (code `7ed56d7`) | scripted | 3 | 23 | 23/23 | none | conversation@1 lead@1 outreach@1 pilot@1 prospect-facing@3 research@1 | `evals/results/v5-scripted.json` |
 | v6-scripted (code `f4ca956`) | scripted | 3 | 23 | 23/23 | none | conversation@1 lead@1 outreach@1 pilot@1 prospect-facing@3 research@1 | `evals/results/v6-scripted.json` |
+| v7-scripted (code `049feaf`) | scripted | 3 | 23 | 23/23 | none | conversation@1 lead@1 outreach@1 pilot@1 prospect-facing@3 research@1 | `evals/results/v7-scripted.json` |
